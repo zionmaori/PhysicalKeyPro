@@ -1,0 +1,12 @@
+PhysicalKeyPro word and emoji data
+
+Word lists (words_he.txt, words_en.txt) combine:
+- wordfreq by Robyn Speer et al. (https://github.com/rspeer/wordfreq), CC BY-SA 4.0
+- FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords), OpenSubtitles 2018, CC BY-SA 4.0
+
+Next-word pairs (next_he.txt, next_en.txt) were counted from:
+- UD_Hebrew-IAHLTwiki (https://github.com/UniversalDependencies/UD_Hebrew-IAHLTwiki), CC BY-SA 4.0
+- UD_English-EWT (https://github.com/UniversalDependencies/UD_English-EWT), CC BY-SA 4.0
+
+Emoji search keywords (emoji_keywords.txt) come from Unicode CLDR annotations
+(https://github.com/unicode-org/cldr-json), Unicode License v3.

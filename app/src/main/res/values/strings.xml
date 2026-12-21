@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">PhysicalKeyPro</string>
+    <string name="type_anywhere_label">PhysicalKeyPro · Type anywhere</string>
+    <string name="type_anywhere_description">Open any app and just start typing: when you press a letter and no text box is selected, PhysicalKeyPro selects the app\'s text box (or taps its search button) and types the letter there. It only looks for text boxes and search buttons when you press a letter with nothing selected. It stores nothing, and PhysicalKeyPro has no internet access.</string>
+</resources>
