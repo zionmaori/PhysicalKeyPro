@@ -253,6 +253,20 @@ class PickerPanel(
 
     fun showClipboard() { query.setLength(0); pickedOne = false; select(clipTab) }
 
+    /** Long sideways swipe on the keys: next symbol page, or next emoji tab. */
+    fun nextTab() {
+        when (kind) {
+            Kind.SYMBOLS -> select(symTab0 + (current - symTab0 + 1) % symCount)
+            Kind.EMOJI, Kind.SEARCH -> {
+                val last = emojiTab0 + Emojis.CATEGORIES.size - 1
+                val from = if (kind == Kind.SEARCH) lastEmojiTab else current
+                query.setLength(0)
+                select(if (from >= last) recentTab else from + 1)
+            }
+            else -> {}
+        }
+    }
+
     /** Enter picked the top search result. */
     fun notePicked() { pickedOne = true }
 

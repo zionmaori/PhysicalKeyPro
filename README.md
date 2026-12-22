@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.7.3
+# PhysicalKeyPro 0.8
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -35,6 +35,12 @@ The bar ([emoji] [mic] [suggestions] [#?]) has three modes, set under Settings �
 It never appears on its own on the home screen.
 
 When the emoji, symbol or clipboard panel is open, it **replaces** the bar (one row of controls; **ABC** takes you back). After you pick an emoji, just keep typing: the next letter goes into your message and the panel closes. To search for another emoji, tap the search bar first. Long suggestions end in "…", and the small **עב / EN** chip shows the language.
+
+## Swipe across the keys (new in 0.8)
+
+A **long swipe across the keys, all the way to the edge** (left or right) runs an action you choose in Settings ▸ Typing ▸ Swipe across the keys: switch language (default), type the bold suggestion, or delete the last word. With the emoji or symbol panel open, it flips to the next page.
+
+How it works: the Titan's keyboard touchpad sends key code 404 for that swipe, the same for left and right (found with the swipe test below). Other swipes go to the app as scrolling, and quick flicks are the phone's own navigation gestures, so a keyboard app can't use those.
 
 ## Keyboard swipe test (new in 0.7.3)
 

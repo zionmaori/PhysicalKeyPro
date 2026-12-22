@@ -403,6 +403,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
 
     private fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KEYCODE_BACK && (panelOpen || voiceOn)) return true
+        if (keyCode == KEY_SWIPE && textField && onSwipe(event)) { swallowedUps.add(keyCode); return true }
         if (!textField || event.isCtrlPressed || event.isMetaPressed) return super.onKeyDown(keyCode, event)
 
         // Alt+Enter: voice typing on/off
@@ -773,6 +774,43 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
 
     private fun commit(text: String) { currentInputConnection?.commitText(text, 1) }
 
+    private var lastSwipe = 0L
+
+    /**
+     * Long sideways swipe across the keys. The Titan's touchpad sends key 404 for it (same code
+     * for left and right). With a panel open it flips to the next page; otherwise it runs the
+     * action chosen in Settings. Returns false to let the key through (action off).
+     */
+    private fun onSwipe(event: KeyEvent): Boolean {
+        if (event.repeatCount > 0) return true
+        if (event.eventTime - lastSwipe < 350) return true // one swipe, one action
+        lastSwipe = event.eventTime
+        if (panelOpen) { panel?.nextTab(); return true }
+        when (prefs.swipeAction) {
+            Prefs.SWIPE_LANGUAGE -> { toggleLanguage(); return true } // already buzzes and shows the badge
+            Prefs.SWIPE_SUGGESTION -> {
+                if (shownSuggestions.isEmpty()) return true
+                pickSuggestion(shownSuggestions[0])
+            }
+            Prefs.SWIPE_DELETE_WORD -> deleteLastWord()
+            else -> return false
+        }
+        buzz()
+        return true
+    }
+
+    /** Deletes the word left of the cursor, with the spaces after it. */
+    private fun deleteLastWord() {
+        val ic = currentInputConnection ?: return
+        ic.finishComposingText()
+        val before = ic.getTextBeforeCursor(64, 0)?.toString() ?: return
+        val trimmed = before.trimEnd()
+        val word = trimmed.takeLastWhile { !it.isWhitespace() }
+        val n = before.length - trimmed.length + word.length
+        if (n > 0) ic.deleteSurroundingText(n, 0)
+        safely { refreshWord(true) }
+    }
+
     private fun wordsFor(word: String): WordList? = if (word.any { KeyMaps.isHebrew(it) }) heWords else enWords
 
     /** Reads the word left of the cursor from the editor, so cursor moves and deletes just work. */
@@ -1004,5 +1042,8 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
         /** The running keyboard, if PhysicalKeyPro is the one in use. */
         @Volatile var instance: KeyboardService? = null
             private set
+
+        /** Key the Titan's keyboard touchpad sends for a long sideways swipe. */
+        const val KEY_SWIPE = 404
     }
 }

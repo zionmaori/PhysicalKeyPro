@@ -11,6 +11,10 @@ class Prefs(context: Context) {
     companion object {
         const val BAR_HIDDEN = 0
         const val BAR_WHILE_TYPING = 1
+        const val SWIPE_OFF = 0
+        const val SWIPE_LANGUAGE = 1
+        const val SWIPE_SUGGESTION = 2
+        const val SWIPE_DELETE_WORD = 3
         const val BAR_ALWAYS = 2
     }
 
@@ -74,6 +78,10 @@ class Prefs(context: Context) {
     fun setSmart(hebrew: Boolean, on: Boolean) = put(lang("smart", hebrew), on)
 
     // ----- keys and bar -----
+    /** Long sideways swipe across the keys: 0 off, 1 switch language, 2 take suggestion, 3 delete last word. */
+    var swipeAction: Int
+        get() = sp.getInt("swipe_action", SWIPE_LANGUAGE)
+        set(v) = sp.edit().putInt("swipe_action", v).apply()
     /** Bar: 0 = only while a panel or voice is open (hold Sym), 1 = once you start typing in a box, 2 = always. */
     var barMode: Int
         get() = sp.getInt("bar_mode", if (b("bar_always", false)) BAR_ALWAYS else BAR_WHILE_TYPING)

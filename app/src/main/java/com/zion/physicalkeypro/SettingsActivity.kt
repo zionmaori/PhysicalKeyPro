@@ -178,7 +178,7 @@ class SettingsActivity : Activity() {
                 textSize = 16f
             })
         })
-        root.addView(label("PhysicalKeyPro 0.7.3", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.8", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -341,6 +341,14 @@ class SettingsActivity : Activity() {
             addView(toggle("Show language switch", "Brief עברית / English badge when you hold Space", prefs.languageBadge, last = true) { prefs.languageBadge = it })
         })
 
+        section(root, "Swipe across the keys")
+        root.addView(segmented(listOf("Off", "Language", "Suggestion", "Delete word"), prefs.swipeAction) { prefs.swipeAction = it; render() })
+        root.addView(label(when (prefs.swipeAction) {
+            Prefs.SWIPE_LANGUAGE -> "A long swipe across the keys, all the way to the edge (left or right), switches עברית ⇄ English."
+            Prefs.SWIPE_SUGGESTION -> "A long swipe across the keys, all the way to the edge (left or right), types the bold suggestion."
+            Prefs.SWIPE_DELETE_WORD -> "A long swipe across the keys, all the way to the edge (left or right), deletes the last word."
+            else -> "Long swipes across the keys do nothing in PhysicalKeyPro."
+        } + " With the emoji or symbol panel open, it flips to the next page. The phone may still scroll a little as you swipe.", 12f, text2).apply { setPadding(dp(4), dp(8), dp(4), 0) })
         gap(root, 8)
         root.addView(card(0) {
             addView(LinearLayout(context).apply {
