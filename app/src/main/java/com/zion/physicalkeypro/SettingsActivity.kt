@@ -282,7 +282,8 @@ class SettingsActivity : Activity() {
                 addView(label("$remembered apps remembered", 15f, text1), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(pill("Forget", primary = false) { prefs.clearAppLanguages(); render() })
             })
-        })        gap(root, 8)
+        })
+        gap(root, 8)
         root.addView(card(0) {
             navRow(R.drawable.ic_text, 0xFF7CB4FF.toInt(), "My words", "${myWordsStore().learned().size} words learned · tap to see or remove", PAGE_WORDS, last = true)
         })
