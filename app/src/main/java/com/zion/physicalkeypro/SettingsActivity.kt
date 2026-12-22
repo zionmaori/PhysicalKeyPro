@@ -178,7 +178,25 @@ class SettingsActivity : Activity() {
                 textSize = 16f
             })
         })
-        root.addView(label("PhysicalKeyPro 0.8", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        val err = prefs.lastError
+        if (err.isNotEmpty()) {
+            section(root, "Last error")
+            root.addView(card {
+                addView(label(err.lineSequence().take(4).joinToString("\n"), 11f, text2))
+                addView(LinearLayout(context).apply {
+                    gravity = Gravity.END
+                    setPadding(0, dp(8), 0, 0)
+                    addView(pill("Copy", primary = true) {
+                        getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.8.1 error\n$err"))
+                        Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
+                    })
+                    addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
+                    addView(pill("Clear", primary = false) { prefs.lastError = ""; render() })
+                })
+            })
+        }
+        root.addView(label("PhysicalKeyPro 0.8.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {

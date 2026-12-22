@@ -1036,7 +1036,11 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
         try { block() } catch (t: Throwable) { log(t) }
     }
 
-    private fun log(t: Throwable) = Log.e("PhysicalKeyPro", "recovered from error", t)
+    private fun log(t: Throwable) {
+        Log.e("PhysicalKeyPro", "recovered from error", t)
+        // Keep the latest error so Settings can show it (no need for a computer to find it).
+        try { prefs.lastError = android.util.Log.getStackTraceString(t).take(4000) } catch (_: Throwable) {}
+    }
 
     companion object {
         /** The running keyboard, if PhysicalKeyPro is the one in use. */

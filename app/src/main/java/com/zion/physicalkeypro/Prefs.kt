@@ -77,6 +77,11 @@ class Prefs(context: Context) {
     fun smart(hebrew: Boolean) = b(lang("smart", hebrew), true)
     fun setSmart(hebrew: Boolean, on: Boolean) = put(lang("smart", hebrew), on)
 
+    /** Latest error the keyboard recovered from (shown in Settings, for bug reports). */
+    var lastError: String
+        get() = sp.getString("last_error", "").orEmpty()
+        set(v) = sp.edit().putString("last_error", v).apply()
+
     // ----- keys and bar -----
     /** Long sideways swipe across the keys: 0 off, 1 switch language, 2 take suggestion, 3 delete last word. */
     var swipeAction: Int
