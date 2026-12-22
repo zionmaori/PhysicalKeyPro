@@ -145,7 +145,7 @@ class TouchTestActivity : Activity() {
 
     /** Which input devices the phone has, and what each can send. */
     private fun logDevices() {
-        InputDevice.getDeviceIds().mapNotNull(InputDevice::getDevice).filter { !it.isVirtual }.forEach {
+        InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { !it.isVirtual }.forEach {
             TouchLog.add("device", "${it.name} [${TouchLog.sources(it.sources)}]")
         }
     }

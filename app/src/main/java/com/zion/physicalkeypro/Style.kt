@@ -67,6 +67,7 @@ object Style {
     val bgActive get() = theme.bgActive
     val fg get() = theme.fg
     val muted get() = theme.muted
+    val accent get() = theme.accent
     val bold: Typeface get() = Typeface.create(typeface, Typeface.BOLD)
 
     /** [nightMode]: is the phone currently in dark mode (used by the Auto theme). */
