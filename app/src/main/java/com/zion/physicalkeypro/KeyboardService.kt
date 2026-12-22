@@ -13,6 +13,7 @@ import android.text.InputType
 import android.util.Log
 import android.view.KeyEvent
 import android.view.KeyEvent.*
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
@@ -379,11 +380,26 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
 
     // ================================================================ keys
 
+    // Keyboard swipe test: log what reaches the keyboard while the test screen is open.
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (TouchLog.running) TouchLog.add("keyboard", TouchLog.motion(event))
+        return super.onGenericMotionEvent(event)
+    }
+
+    override fun onTrackballEvent(event: MotionEvent): Boolean {
+        if (TouchLog.running) TouchLog.add("keyboard", "trackball " + TouchLog.motion(event))
+        return super.onTrackballEvent(event)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        try { handleKeyDown(keyCode, event) } catch (t: Throwable) { log(t); super.onKeyDown(keyCode, event) }
+        try {
+            if (TouchLog.running) TouchLog.add("keyboard", TouchLog.key(event))
+            handleKeyDown(keyCode, event) } catch (t: Throwable) { log(t); super.onKeyDown(keyCode, event) }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
-        try { handleKeyUp(keyCode, event) } catch (t: Throwable) { log(t); cancelLong(); super.onKeyUp(keyCode, event) }
+        try {
+            if (TouchLog.running) TouchLog.add("keyboard", TouchLog.key(event))
+            handleKeyUp(keyCode, event) } catch (t: Throwable) { log(t); cancelLong(); super.onKeyUp(keyCode, event) }
 
     private fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KEYCODE_BACK && (panelOpen || voiceOn)) return true

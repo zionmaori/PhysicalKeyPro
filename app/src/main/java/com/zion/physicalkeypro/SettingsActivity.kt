@@ -178,7 +178,7 @@ class SettingsActivity : Activity() {
                 textSize = 16f
             })
         })
-        root.addView(label("PhysicalKeyPro 0.7.2", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.7.3", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -338,6 +338,20 @@ class SettingsActivity : Activity() {
         root.addView(card(0) {
             addView(toggle("Vibrate on long-press", "Feel when ת, ף, ץ or a capital kicks in", prefs.haptics) { prefs.haptics = it })
             addView(toggle("Show language switch", "Brief עברית / English badge when you hold Space", prefs.languageBadge, last = true) { prefs.languageBadge = it })
+        })
+
+        gap(root, 8)
+        root.addView(card(0) {
+            addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label("Keyboard swipe test", 15f, text1))
+                    addView(label("Swipe on the keys and see what the phone sends. Helps add swipe gestures", 12f, text2))
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(pill("Open", primary = false) { startActivity(Intent(this@SettingsActivity, TouchTestActivity::class.java)) })
+            })
         })
 
         section(root, "Shortcuts")

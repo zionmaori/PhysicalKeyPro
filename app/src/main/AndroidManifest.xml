@@ -33,6 +33,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".TouchTestActivity"
+            android:label="Keyboard swipe test"
+            android:exported="false" />
+
         <service
             android:name=".KeyboardService"
             android:label="@string/app_name"
