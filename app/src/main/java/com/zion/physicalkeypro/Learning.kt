@@ -136,7 +136,7 @@ class NextWords(seed: List<String>) {
     }
 
     fun predict(prev: String, mine: Map<String, Int>, max: Int = 3): List<String> {
-        val scores = HashMap<String, Int>()
+        val scores = LinkedHashMap<String, Int>() // ties keep the file's order
         base[prev]?.forEach { (w, c) -> scores[w] = (scores[w] ?: 0) + c }
         mine.forEach { (w, c) -> scores[w] = (scores[w] ?: 0) + c * 20 }
         return scores.entries.sortedByDescending { it.value }.take(max).map { it.key }

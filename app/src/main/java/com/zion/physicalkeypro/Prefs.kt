@@ -102,6 +102,10 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putInt("long_press_ms", v.coerceIn(200, 700)).apply()
 
     // ----- voice -----
+    /** Voice notes: the language last used on the note card (when voice typing has no fixed language). */
+    var noteHebrew: Boolean
+        get() = b("note_hebrew", true)
+        set(v) = put("note_hebrew", v)
     /** 0 = follow the keyboard language, 1 = always Hebrew, 2 = always English. */
     var voiceLanguage: Int
         get() = sp.getInt("voice_lang", 0)

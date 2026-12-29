@@ -35,6 +35,7 @@ class SettingsActivity : Activity() {
         const val PAGE_LOOK = "look"
         const val PAGE_TYPING = "typing"
         const val PAGE_VOICE = "voice"
+        const val PAGE_NOTES = "notes"
         const val PAGE_STAY = "stay"
         const val PAGE_WORDS = "words"
         private const val REQ_MIC = 7
@@ -113,6 +114,7 @@ class SettingsActivity : Activity() {
             PAGE_LOOK -> look(root)
             PAGE_TYPING -> typing(root)
             PAGE_VOICE -> voice(root)
+            PAGE_NOTES -> notes(root)
             PAGE_STAY -> stay(root)
             PAGE_WORDS -> words(root)
             else -> home(root)
@@ -166,6 +168,7 @@ class SettingsActivity : Activity() {
             navRow(R.drawable.ic_palette, 0xFFC4A6FF.toInt(), "Look & feel", "$theme · $font", PAGE_LOOK)
             navRow(R.drawable.ic_text, 0xFF7CB4FF.toInt(), "Typing", "Suggestions · auto-complete · keys", PAGE_TYPING)
             navRow(R.drawable.ic_mic, 0xFFFF8A9A.toInt(), "Voice typing", "Google speech · עברית + English", PAGE_VOICE)
+            navRow(R.drawable.ic_text, 0xFFFFC53D.toInt(), "Voice notes", "Side button · saved as text", PAGE_NOTES)
             navRow(R.drawable.ic_shield, good, "Stay selected", if (protected) "Auto-restore on" else "Auto-restore off", PAGE_STAY, last = true)
         })
 
@@ -188,7 +191,7 @@ class SettingsActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(pill("Copy", primary = true) {
                         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.8.1 error\n$err"))
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9 error\n$err"))
                         Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
                     })
                     addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -196,7 +199,7 @@ class SettingsActivity : Activity() {
                 })
             })
         }
-        root.addView(label("PhysicalKeyPro 0.8.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.9", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -421,6 +424,69 @@ class SettingsActivity : Activity() {
             addView(toggle("Stop after a pause", "Off: keeps listening until you press a key or ✕", prefs.stopAfterPause, last = true) { prefs.stopAfterPause = it })
         })
         root.addView(label("Tip: in Google settings › Voice › Offline speech recognition, download Hebrew to dictate without internet.", 12f, text2)
+            .apply { setPadding(dp(4), dp(8), dp(4), 0) })
+    }
+
+    /** Voice notes: how to put the voice key on the side button, and the notes taken with it. */
+    private fun notes(root: LinearLayout) {
+        header(root, "Voice notes")
+        root.addView(card {
+            addView(label("Put it on the side button", 15f, text1, bold = true))
+            addView(label("In the phone's settings, search for \"Shortcut keys\". Pick the side button, then choose to open the app called Voice key.", 13f, text2)
+                .apply { setPadding(0, dp(4), 0, dp(10)) })
+            addView(LinearLayout(context).apply {
+                addView(pill("Phone settings", primary = true) { startActivity(Intent(Settings.ACTION_SETTINGS)) })
+                addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
+                addView(pill("Try it", primary = false) { startActivity(Intent(this@SettingsActivity, VoiceKeyActivity::class.java)) })
+            })
+        })
+        gap(root, 8)
+        root.addView(card(0) {
+            addView(pairRow("In a text box", "Voice typing"))
+            addView(pairRow("Anywhere else", "Voice note"))
+            addView(pairRow("Press again", "Stop / save"))
+            addView(pairRow("Space on the note", "עברית ⇄ English", last = true))
+        })
+
+        section(root, "Your notes")
+        val store = NoteStore(this)
+        val all = store.all()
+        root.addView(card(0) {
+            if (all.isEmpty()) addView(label("No notes yet.", 14f, text2).apply { setPadding(dp(14), dp(14), dp(14), dp(14)) })
+            all.forEachIndexed { i, n ->
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    addView(label(DateUtils.formatDateTime(context, n.time,
+                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL), 12f, text2))
+                    addView(label(n.text, 15f, text1).apply {
+                        textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+                        setTextIsSelectable(true)
+                        setPadding(0, dp(4), 0, dp(10))
+                    })
+                    addView(LinearLayout(context).apply {
+                        addView(pill("Copy", primary = false) {
+                            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Voice note", n.text))
+                            Toast.makeText(this@SettingsActivity, "Copied", Toast.LENGTH_SHORT).show()
+                        })
+                        addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
+                        addView(pill("Share", primary = false) {
+                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, n.text), null))
+                        })
+                        addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
+                        addView(pill("Delete", primary = false) {
+                            android.app.AlertDialog.Builder(this@SettingsActivity)
+                                .setMessage("Delete this note?")
+                                .setPositiveButton("Delete") { _, _ -> store.remove(n); render() }
+                                .setNegativeButton("Keep", null)
+                                .show()
+                        })
+                    })
+                })
+                if (i < all.lastIndex) addView(divider())
+            }
+        })
+        root.addView(label("Notes are saved as text in this app. The sound isn't kept. Your phone's speech service turns it into text, and may do that online.", 12f, text2)
             .apply { setPadding(dp(4), dp(8), dp(4), 0) })
     }
 

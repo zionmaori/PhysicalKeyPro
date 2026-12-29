@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.8
+# PhysicalKeyPro 0.9
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -20,6 +20,7 @@ A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 
 | Hold **Sym** (or tap it in English) | Symbol map: the sheet is laid out like your keys, so press the key under a symbol. Sym again for page 2. Page 1 only has symbols not printed on the keys (₪ € % & = [ ] { } < > …), plus **0** on the O key |
 | **Alt + Space** | Emoji |
 | **Alt + Enter** | Voice typing on/off |
+| **Side button** (once set up) | Voice key: voice typing in a text box, a voice note anywhere else |
 | **Shift / Alt** | Hold it, tap once for one character, or double-tap to lock |
 | **Space** after a typo or half word | Autocorrect: fixes it ("teh" → "the", "בבקשע" → "בבקשה") or finishes it. The bold suggestion is what you'll get |
 | **Delete** right after an autocorrect | Puts back what you typed, and the keyboard learns that word |
@@ -35,6 +36,14 @@ The bar ([emoji] [mic] [suggestions] [#?]) has three modes, set under Settings �
 It never appears on its own on the home screen.
 
 When the emoji, symbol or clipboard panel is open, it **replaces** the bar (one row of controls; **ABC** takes you back). After you pick an emoji, just keep typing: the next letter goes into your message and the panel closes. To search for another emoji, tap the search bar first. Long suggestions end in "…", and the small **עב / EN** chip shows the language.
+
+## Voice key on the side button (new in 0.9)
+
+One button for talking. In a text box it starts or stops voice typing. Anywhere else it opens a small card that listens and saves what you say as a text note.
+
+To set it up, open the phone's settings and search for **Shortcut keys**, pick the side button, and choose to open the app **Voice key** (it installs with PhysicalKeyPro and has its own icon). These steps come from Unihertz's Titan 2 guide and haven't been confirmed on the Titan 2 Elite.
+
+On the note card: press the button again, **Enter** or **Save** to keep the note, **Space** to switch עברית ⇄ English, **Discard** to throw it away. Leaving the card keeps the note. It saves and closes by itself after 30 seconds without a word. Notes are under Settings ▸ Voice notes, to copy, share or delete. Only text is kept, not sound.
 
 ## Swipe across the keys (new in 0.8)
 
@@ -114,6 +123,7 @@ Turning off Kika in Android's keyboard list removes the fallback completely.
 | `KeyMaps.kt` | Hebrew layout, long-press letters, Alt symbols, final letters |
 | `Bar.kt` / `PickerPanel.kt` | The bar (normal + voice mode) and the symbol/emoji panel |
 | `VoiceInput.kt` | Speech recognition wrapper and spoken punctuation |
+| `VoiceKey.kt` / `VoiceKeyActivity.kt` / `NoteStore.kt` | Voice key: what the side button opens, the note card, saved notes |
 | `KeepSelected.kt` | Auto-restore, takeover checks and log, boot/update receiver |
 | `SettingsActivity.kt` | Settings home + Look, Typing, Voice and Stay selected pages |
 | `Prefs.kt` / `Style.kt` | All settings, and themes, accents, fonts and sizes |

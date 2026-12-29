@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.text.InputType
@@ -28,7 +29,7 @@ import android.widget.Toast
  *  • Hold Space: Hebrew ⇄ English (badge + buzz).  Shift/Alt: hold, tap = one-shot, double tap = lock.
  *  • Hold a letter: Hebrew → ת ף ץ ״ or the Alt symbol; English → capital.
  *  • Sym: Hebrew tap = ת, hold = bar + symbol sheets; English tap = symbol sheets. Sym again = next page.
- *  • Alt+Space = emoji.  Alt+Enter = voice typing.
+ *  • Alt+Space = emoji.  Alt+Enter = voice typing.  Side button = voice key (VoiceKey.kt).
  * Screen
  *  • Nothing on screen while typing. The bar ([emoji] [mic] [suggestions] [#?]) shows while a panel
  *    or voice typing is open, or always if "Always show bar" is on (never on the home screen).
@@ -54,7 +55,14 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
 
     /** A text box is selected right now (Type anywhere checks this before stepping in). */
     @Volatile var inTextBox = false
-        private set
+        private set(v) {
+            if (field && !v) leftTextBoxAt = SystemClock.uptimeMillis()
+            field = v
+        }
+    // For the voice key: opening it can briefly take the text box away, so remember when things changed.
+    private var leftTextBoxAt = 0L
+    private var inputStartedAt = 0L
+    private var voiceStoppedAt = 0L
     /** App the text box belongs to (for language per app). */
     private var fieldPackage: String? = null
 
@@ -244,6 +252,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
             if (!restarting) applyPersonal() // picks up changes made in Settings ▸ My words
             fieldPackage = attribute?.packageName
             inTextBox = textField
+            inputStartedAt = SystemClock.uptimeMillis()
             if (!restarting && textField) pickLanguageForApp(technical)
             currentWord = ""
             handler.post {
@@ -985,8 +994,37 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
         voice.start(voiceTag(), continuous = !prefs.stopAfterPause)
     }
 
+    /**
+     * The voice key was pressed (see [VoiceKeyActivity]). Returns true if it was for the keyboard:
+     * voice typing stops if it was on, or starts if a text box is selected. False = take a note.
+     */
+    fun onVoiceKey(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        return when (VoiceKey.decide(voiceOn, now - voiceStoppedAt, inTextBox, now - leftTextBoxAt)) {
+            VoiceKey.Action.STOP_TYPING -> { safely { if (voiceOn) stopVoice() }; true }
+            VoiceKey.Action.START_TYPING -> { startVoiceWhenSettled(now); true }
+            VoiceKey.Action.TAKE_NOTE -> false
+        }
+    }
+
+    /** Start once the app has its text box back: leaving a box stops voice typing, so don't start too early. */
+    private fun startVoiceWhenSettled(pressedAt: Long) {
+        handler.postDelayed({
+            safely {
+                val now = SystemClock.uptimeMillis()
+                when {
+                    voiceOn -> {}
+                    inTextBox && now - maxOf(pressedAt, inputStartedAt) >= VoiceKey.SETTLE_MS -> startVoice()
+                    now - pressedAt < 2000 -> startVoiceWhenSettled(pressedAt)
+                    else -> Toast.makeText(this, "Tap the text box, then press the voice key again", Toast.LENGTH_LONG).show()
+                }
+            }
+        }, 100)
+    }
+
     private fun stopVoice() {
         voiceOn = false
+        voiceStoppedAt = SystemClock.uptimeMillis()
         voice.cancel()
         currentInputConnection?.finishComposingText() // keep whatever was heard
         bar?.showVoice(false)
