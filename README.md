@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.9
+# PhysicalKeyPro 0.9.1
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -11,7 +11,7 @@ A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 
 
 ### Without Android Studio
 
-GitHub builds the app on every push to `main` or `voice-key` (Actions ▸ Build APK). When the repository secret `DEBUG_KEYSTORE_BASE64` holds your computer's Android Studio key (`.android/debug.keystore` in your user folder, base64-encoded), the finished APK appears under **Releases** and installs over the current app. Without the secret, GitHub only checks that the app builds. Never commit the key itself.
+GitHub builds the app on every push to `main` or `voice-key` (Actions ▸ Build APK). When the repository secret `DEBUG_KEYSTORE_BASE64` holds your computer's Android Studio key (`.android/debug.keystore` in your user folder, base64-encoded), the finished APK appears under **Releases** and installs over the current app. Before publishing, it opens every screen on an emulated phone and stops if anything crashes. Without the secret, GitHub only checks that the app builds. Never commit the key itself.
 
 ## Keys
 

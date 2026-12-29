@@ -191,7 +191,7 @@ class SettingsActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(pill("Copy", primary = true) {
                         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9 error\n$err"))
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.1 error\n$err"))
                         Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
                     })
                     addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -199,7 +199,7 @@ class SettingsActivity : Activity() {
                 })
             })
         }
-        root.addView(label("PhysicalKeyPro 0.9", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.9.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {

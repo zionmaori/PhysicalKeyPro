@@ -1,6 +1,7 @@
 name: Build APK
 
-# Builds the app on GitHub, so Android Studio isn't needed.
+# Builds the app on GitHub, so Android Studio isn't needed, and opens it on an emulated phone first.
+# If anything crashes there, no APK is published.
 # The APK is only published when it can be signed with your own key (secret DEBUG_KEYSTORE_BASE64):
 # Android refuses to update an installed app with an APK signed by a different key.
 on:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       ANDROID_USER_HOME: ${{ github.workspace }}/../android-home
     steps:
@@ -46,6 +47,20 @@ jobs:
 
       - name: Test and build
         run: sh ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Allow fast emulation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Crash check on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: bash .github/smoke.sh
 
       - name: Publish the APK
         if: steps.key.outputs.ready == 'true'

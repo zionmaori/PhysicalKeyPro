@@ -15,6 +15,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- Lets Stay selected see the other keyboards (e.g. Kika). -->
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
         <!-- Without this, Android 11+ hides the speech service from the app. -->
         <intent>
             <action android:name="android.speech.RecognitionService" />

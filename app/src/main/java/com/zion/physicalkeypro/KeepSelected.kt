@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.os.PersistableBundle
 import android.provider.Settings
 import android.util.Log
+import android.view.inputmethod.InputMethodManager
 
 /**
  * Keeps PhysicalKeyPro as the selected keyboard.
@@ -40,21 +41,23 @@ object KeepSelected {
 
     fun isSelected(context: Context) = currentId(context) == myId(context)
 
-    fun isEnabled(context: Context): Boolean {
-        val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_INPUT_METHODS).orEmpty()
-        return enabled.split(':').any { it.substringBefore(';') == myId(context) }
-    }
+    /**
+     * Keyboards turned on in Android's list. Asked from the input method service: reading the
+     * setting itself throws a SecurityException on Android 14+ (except in Android Studio builds).
+     */
+    private fun enabledIds(context: Context): List<String> = try {
+        context.getSystemService(InputMethodManager::class.java)?.enabledInputMethodList?.map { it.id }.orEmpty()
+    } catch (t: Throwable) { Log.e(TAG, "enabled keyboards", t); emptyList() }
+
+    fun isEnabled(context: Context) = myId(context) in enabledIds(context)
 
     /** True for Google voice typing and other voice-only keyboards. */
     fun isVoiceKeyboard(id: String?) = id != null && (id.contains("voice", ignoreCase = true) ||
         id.startsWith("com.google.android.googlequicksearchbox"))
 
     /** Is another, non-voice keyboard enabled (e.g. Kika)? It's what Android falls back to. */
-    fun otherKeyboards(context: Context): List<String> {
-        val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_INPUT_METHODS).orEmpty()
-        return enabled.split(':').map { it.substringBefore(';') }
-            .filter { it.isNotEmpty() && it != myId(context) && !isVoiceKeyboard(it) }
-    }
+    fun otherKeyboards(context: Context): List<String> =
+        enabledIds(context).filter { it != myId(context) && !isVoiceKeyboard(it) }
 
     /** Check now: log a takeover and switch back if allowed. Returns true if we're selected afterwards. */
     fun check(context: Context, reason: String): Boolean {
@@ -76,9 +79,11 @@ object KeepSelected {
         return try {
             val cr = context.contentResolver
             val me = myId(context)
-            val enabled = Settings.Secure.getString(cr, Settings.Secure.ENABLED_INPUT_METHODS).orEmpty()
-            if (enabled.split(':').none { it.substringBefore(';') == me }) {
-                Settings.Secure.putString(cr, Settings.Secure.ENABLED_INPUT_METHODS, if (enabled.isEmpty()) me else "$enabled:$me")
+            val enabled = enabledIds(context)
+            if (me !in enabled) {
+                // An empty list means it couldn't be read: don't risk turning the other keyboards off.
+                if (enabled.isEmpty()) return false
+                Settings.Secure.putString(cr, Settings.Secure.ENABLED_INPUT_METHODS, (enabled + me).joinToString(":"))
             }
             Settings.Secure.putString(cr, Settings.Secure.DEFAULT_INPUT_METHOD, me)
             true
