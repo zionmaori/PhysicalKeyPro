@@ -41,5 +41,28 @@ adb shell am start -W -n $P/.SettingsActivity; check
 expect "switched back" "$(current)" "$P/.KeyboardService"
 expect "all keyboards still on" "$(adb shell ime list -s | tr -d '\r' | sort)" "$before"
 
+step "existing user: settings, log and an old error already saved"
+adb root >/dev/null; sleep 3; adb wait-for-device
+D=/data/user_de/0/$P/shared_prefs/physicalkeypro.xml
+own=$(adb shell stat -c %u:%g /data/user_de/0/$P/shared_prefs | tr -d '\r')
+for seed in "6 4 2 -2809557" "3 5 0 -16743169" "0 6 1 0"; do
+  set -- $seed
+  adb shell am force-stop $P
+  cat > /tmp/p.xml <<X
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<int name="style_theme" value="$1" /><int name="style_font" value="$2" /><int name="style_size" value="$3" /><int name="style_accent" value="$4" />
+<int name="style_version" value="9" /><int name="bar_mode" value="2" /><int name="swipe_action" value="3" /><int name="voice_lang" value="0" />
+<boolean name="hebrew" value="true" /><string name="last_error">java.lang.Exception: old&#10;at x&#10;at y</string>
+<string name="takeover_log">1766000000000|Kika Keyboard|1|After restart&#10;1766000000001|No keyboard|0|While in use</string>
+<string name="app_lang:com.whatsapp">20.0,3.0</string>
+</map>
+X
+  adb push /tmp/p.xml $D >/dev/null; adb shell chown $own $D; adb shell chmod 660 $D; adb shell restorecon $D
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/.SettingsActivity; check
+  adb shell am start -W -n $P/.SettingsActivity --es page stay; check
+done
+adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "couldn't open" && { echo "   WRONG: error page shown"; FAIL=1; }
 echo "== errors the app recovered from"; adb logcat -d | grep -A15 "E PhysicalKeyPro" | head -120
+adb logcat -d | grep -q "E PhysicalKeyPro: error" && FAIL=1
 exit $FAIL

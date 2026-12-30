@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.9.1
+# PhysicalKeyPro 0.9.2
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 

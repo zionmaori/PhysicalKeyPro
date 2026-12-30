@@ -151,11 +151,11 @@ class TypeAnywhere : AccessibilityService() {
 
         fun component(c: Context) = ComponentName(c, TypeAnywhere::class.java)
 
-        fun isOn(c: Context): Boolean {
-            val list = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        fun isOn(c: Context): Boolean = try {
+            val list = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
             val me = component(c)
-            return list.split(':').any { ComponentName.unflattenFromString(it) == me }
-        }
+            list.split(':').any { ComponentName.unflattenFromString(it) == me }
+        } catch (t: Throwable) { false }
 
         /**
          * Turns the helper on directly when the adb permission from "Stay selected" was granted

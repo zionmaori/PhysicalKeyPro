@@ -36,8 +36,13 @@ object KeepSelected {
     fun canRestore(context: Context) =
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
-    fun currentId(context: Context): String? =
+    fun currentId(context: Context): String? = try {
         Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+    } catch (t: Throwable) {
+        Log.e(TAG, "current keyboard", t)
+        // The keyboard in use is always running, so this still tells whether it's us.
+        if (KeyboardService.instance != null) myId(context) else null
+    }
 
     fun isSelected(context: Context) = currentId(context) == myId(context)
 

@@ -81,10 +81,12 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (KeepSelected.canRestore(this)) {
-            KeepSelected.check(this, "Opened settings")
-            KeepSelected.schedulePeriodic(this)
-        }
+        try {
+            if (KeepSelected.canRestore(this)) {
+                KeepSelected.check(this, "Opened settings")
+                KeepSelected.schedulePeriodic(this)
+            }
+        } catch (t: Throwable) { App.saveError(this, t) }
         render()
     }
 
@@ -104,7 +106,32 @@ class SettingsActivity : Activity() {
 
     private fun go(p: String) { page = p; scroll.scrollTo(0, 0); render() }
 
+    /** Draws the page. If that fails, shows the error with a Copy button instead of closing the app. */
     private fun render() {
+        try { draw() } catch (t: Throwable) { showError(App.saveError(this, t)) }
+    }
+
+    /** Kept to plain views only, so it can't fail for the same reason as the page. */
+    private fun showError(error: String) {
+        scroll.removeAllViews()
+        scroll.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(24), dp(16), dp(28))
+            addView(label("This page couldn't open", 20f, text1, bold = true))
+            addView(label("Typing isn't affected. Copy the error and send it to Claude.", 14f, text2).apply { setPadding(0, dp(6), 0, dp(12)) })
+            addView(LinearLayout(context).apply {
+                addView(pill("Copy error", primary = true) {
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.2 error\n$error"))
+                    Toast.makeText(this@SettingsActivity, "Copied", Toast.LENGTH_SHORT).show()
+                })
+                addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
+                addView(pill("Try again", primary = false) { go(PAGE_HOME) })
+            })
+            addView(label(error, 11f, text2).apply { setPadding(0, dp(14), 0, 0); setTextIsSelectable(true) })
+        })
+    }
+
+    private fun draw() {
         val y = scroll.scrollY
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -191,7 +218,7 @@ class SettingsActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(pill("Copy", primary = true) {
                         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.1 error\n$err"))
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.2 error\n$err"))
                         Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
                     })
                     addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -199,7 +226,7 @@ class SettingsActivity : Activity() {
                 })
             })
         }
-        root.addView(label("PhysicalKeyPro 0.9.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.9.2", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -505,7 +532,7 @@ class SettingsActivity : Activity() {
                 getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() })
             addView(checkRow(granted, "Auto-restore allowed", if (granted) "Switches back by itself" else "One adb command, below", null, onAction = null))
             // Without this, Android may not tell apps (e.g. WhatsApp) to move their text box above the bar.
-            val onScreen = Settings.Secure.getInt(contentResolver, "show_ime_with_hard_keyboard", 0) == 1
+            val onScreen = try { Settings.Secure.getInt(contentResolver, "show_ime_with_hard_keyboard", 0) == 1 } catch (t: Throwable) { false }
             addView(checkRow(onScreen, "\"Use on-screen keyboard\" is on", if (onScreen) "Apps make room for the bar" else "Turn it on so apps don't hide their text box behind the bar",
                 if (onScreen) null else "Open") {
                 startActivity(Intent("android.settings.HARD_KEYBOARD_SETTINGS"))
