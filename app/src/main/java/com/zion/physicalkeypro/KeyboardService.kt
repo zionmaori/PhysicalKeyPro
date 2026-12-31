@@ -134,7 +134,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
                 prefs.clearLegacyUserWords()
                 handler.post { safely { applyPersonal() } }
                 heNext = NextWords(lines("next_he.txt"), lines("next_he_everyday.txt"))
-                enNext = NextWords(lines("next_en.txt"))
+                enNext = NextWords(lines("next_en.txt"), lines("next_en_everyday.txt"))
                 emojiIndex = EmojiIndex(lines("emoji_keywords.txt"))
             } catch (t: Throwable) { log(t) }
         }.start()

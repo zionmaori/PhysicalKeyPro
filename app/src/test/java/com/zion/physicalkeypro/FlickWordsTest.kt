@@ -14,8 +14,8 @@ class FlickWordsTest {
         starters.forEach { s -> assertTrue(s, next.predict(s, emptyMap()).isNotEmpty()) }
     }
 
-    @Test fun english() = check(WordList(lines("words_en.txt"), WordList.ENGLISH_LETTERS), NextWords(lines("next_en.txt")),
-        listOf("hel", "tomor", "becau", "than"), listOf("help", "i", "thank", "want"))
+    @Test fun english() = check(WordList(lines("words_en.txt"), WordList.ENGLISH_LETTERS), NextWords(lines("next_en.txt"), lines("next_en_everyday.txt")),
+        listOf("hel", "tomor", "becau", "than"), listOf("hello", "help", "i", "thank", "want"))
 
     @Test fun hebrew() = check(WordList(lines("words_he.txt"), WordList.HEBREW_LETTERS), NextWords(lines("next_he.txt"), lines("next_he_everyday.txt")),
         listOf("שלו", "בבק", "תוד", "אנח"), listOf("אני", "תודה", "רוצה", "לא", "שלום", "מה"))

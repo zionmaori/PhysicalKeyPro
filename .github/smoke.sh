@@ -24,7 +24,9 @@ step "typing in a text box"; adb shell am start -W -a android.settings.APP_SEARC
 adb shell input keyevent 36 33 40 40 43 62; check
 adb shell dumpsys input_method | grep -m3 -E "mCurMethodId|inputType="
 # Flicks up on the keys, in both languages. The box is opened empty, then half a word is typed.
-boxtext() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep 'class="android.widget.EditText"' | head -1 | sed 's/.* text="\([^"]*\)".*/\1/'; }
+boxtext() { local x i; for i in 1 2 3; do # the dump fails while the screen is still changing
+    x=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null); case "$x" in *"<hierarchy"*) break;; esac; sleep 1; done
+  echo "$x" | tr '>' '\n' | grep 'class="android.widget.EditText"' | head -1 | sed 's/.* text="\([^"]*\)".*/\1/'; }
 language() { case "$1" in *[A-Za-z]*) echo English;; ?*) echo Hebrew;; esac; }
 halfword() { # language, first key, other keys
   adb shell input keyevent HOME; adb shell am force-stop com.android.settings; adb shell am force-stop com.google.android.settings.intelligence
@@ -35,7 +37,7 @@ halfword() { # language, first key, other keys
   adb shell input keyevent $3; sleep 1; before=$(boxtext); expect "typing in $1" "$(language "$before")" "$1"; }
 flicktest() { # name, flick command, then as halfword
   halfword "$3" "$4" "$5"
-  $2; sleep 1; after=$(boxtext); echo "   $3, $1: '$before' -> '$after'"
+  $2; sleep 1; after=$(boxtext); [ "$after" = "$before" ] && [ $1 = screenflick ] && why; echo "   $3, $1: '$before' -> '$after'"
   if [ -n "$before" ] && [ "${#after}" -gt "${#before}" ] && [ "$(language "$after")" = "$3" ]; then echo "   ok: finished the word"; else echo "   WRONG: did not finish the word"; FAIL=1; fi
   adb shell input keyevent 67; sleep 1; expect "Delete puts it back" "$(boxtext)" "$before"
   $2; sleep 1; first=$(boxtext); $2; sleep 1; second=$(boxtext); echo "   second flick: '$first' -> '$second'"
@@ -47,7 +49,7 @@ screenflick() {
   region=$(adb shell dumpsys input | grep "InputMethod" | grep -o 'touchableRegion=[^ ,]*[0-9,<>\[]*[^ ]*' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1)
   top=$(echo "$region" | sed 's/^\[[0-9]*,\([0-9]*\)\].*/\1/')
   [ -z "$top" ] && { echo "   (no keyboard window found)"; adb shell dumpsys input | grep -m2 InputMethod | cut -c1-900; return; }
-  python3 - "$w" "$h" "$((top + 20))" <<'PY' | adb shell uinput - >/dev/null 2>&1
+  python3 - "$w" "$h" "$((top + 20))" <<'PY' | adb shell uinput - > /tmp/uinput.log 2>&1
 import json, sys
 w, h, y = map(int, sys.argv[1:])
 def out(**k): print(json.dumps(dict(id=1, **k)), flush=True)
@@ -63,6 +65,8 @@ for i in range(steps + 1):
 out(command="inject", events=[3, 57, -1, 1, 330, 0, 0, 0, 0]); out(command="delay", duration=300)
 PY
 }
+why() { echo "   window: $region, screen: $size"; cat /tmp/uinput.log | head; adb shell dumpsys input > /tmp/input.txt; grep -n -A6 'touchPad' /tmp/input.txt | head -20
+  grep 'MotionEvent(' /tmp/input.txt | tail -4 | cut -c1-600; grep -m2 "InputMethod" /tmp/input.txt | cut -c1-600; }
 for f in padflick screenflick; do
   step "flick up in English ($f)"; flicktest $f $f English 36 "33 40" # hel
   step "flick up in Hebrew ($f)"; flicktest $f $f Hebrew 29 "39 49" # שלו
