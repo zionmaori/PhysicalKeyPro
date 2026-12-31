@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -63,7 +64,7 @@ class SettingsActivity : Activity() {
     private val accent get() = if (night) 0xFFC7F36B.toInt() else 0xFF456F1C.toInt()
     private val accentInk get() = if (night) 0xFF1B2410.toInt() else Color.WHITE
     private val good get() = if (night) 0xFFC7F36B.toInt() else 0xFF26834A.toInt()
-    private val warn = 0xFFFFC53D.toInt()
+    private val warn get() = if (night) 0xFFFFC53D.toInt() else 0xFF8F5F00.toInt()
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -88,11 +89,14 @@ class SettingsActivity : Activity() {
         setContentView(screen)
         window.statusBarColor = bg
         window.navigationBarColor = bg
+        // Dark clock and icons on the light background.
+        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(if (night) 0 else light, light)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_PAGE)?.let { page = it; render() }
+        intent.getStringExtra(EXTRA_PAGE)?.let { go(it) }
     }
 
     override fun onResume() {
@@ -240,26 +244,30 @@ class SettingsActivity : Activity() {
                 setOnClickListener { go(PAGE_LOOK) }
             })
         })
-        gap(root, 22)
-        root.addView(label("YOUR KEYBOARD", 10f, accent, bold = true).apply { letterSpacing = 0.14f })
-        gap(root, 6)
-        root.addView(label("Ready when\nyou are.", 29f, text1, bold = true).apply {
-            letterSpacing = -0.04f
-            setLineSpacing(0f, 0.95f)
-        })
-        gap(root, 6)
-        root.addView(label("Hebrew + English, tuned for real keys.", 12f, text2))
+        // Until setup is done, the next step takes this place, so its button shows without scrolling.
+        if (KeepSelected.isEnabled(this) && KeepSelected.isSelected(this) && KeepSelected.canRestore(this)) {
+            gap(root, 22)
+            root.addView(label("YOUR KEYBOARD", 10f, accent, bold = true).apply { letterSpacing = 0.14f })
+            gap(root, 6)
+            root.addView(label("Ready when\nyou are.", 29f, text1, bold = true).apply {
+                letterSpacing = -0.04f
+                setLineSpacing(0f, 0.95f)
+            })
+            gap(root, 6)
+            root.addView(label("Hebrew + English, tuned for real keys.", 12f, text2))
+        }
         gap(root, 14)
 
         homeStatus(root)
 
         section(root, "Quick preview")
-        root.addView(card(12) {
+        root.addView(card(0) {
             addView(label("Suggestions stay close. Your hands stay on the keys.", 11f, text2).apply {
-                setPadding(dp(2), dp(2), dp(2), dp(8))
+                setPadding(dp(14), dp(14), dp(14), dp(10))
             })
             Style.load(prefs.sp, night)
             addView(KeyBar(context, {}, {}, {}, {}).apply {
+                setLanguage(true)
                 setSuggestions(listOf("שלום", "בבקשה", "תודה"), autoPick = true)
             })
             clipToOutline = true
@@ -355,7 +363,7 @@ class SettingsActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     listOf("Enabled" to enabled, "Selected" to selected, "Auto-restore" to protected).forEach { (name, isOn) ->
                         val chipView = label((if (isOn) "✓ " else "○ ") + name, 9f, if (isOn) text1 else text2).apply {
-                            background = rounded(if (isOn) 0x1FFFFFFF else 0x12FFFFFF, dp(20))
+                            background = rounded(if (isOn) chip else if (night) 0x12FFFFFF else bg, dp(20))
                             setPadding(dp(8), dp(5), dp(8), dp(5))
                         }
                         addView(chipView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -377,7 +385,7 @@ class SettingsActivity : Activity() {
         header(root, "Appearance")
         Style.load(prefs.sp, night)
         root.addView(card(0) {
-            addView(KeyBar(context, {}, {}, {}, {}).apply { setSuggestions(listOf("שלום", "hello", "תודה"), autoPick = true) })
+            addView(KeyBar(context, {}, {}, {}, {}).apply { setLanguage(true); setSuggestions(listOf("שלום", "hello", "תודה"), autoPick = true) })
             clipToOutline = true
         })
 
@@ -984,7 +992,7 @@ class SettingsActivity : Activity() {
             setPadding(dp(14), dp(10), dp(14), dp(10))
             minimumHeight = dp(56)
             addView(FrameLayout(context).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (ok) 0xFF1F4D33.toInt() else 0xFF3D3218.toInt()) }
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (night) (if (ok) 0xFF1F4D33.toInt() else 0xFF3D3218.toInt()) else (if (ok) chip else 0xFFFBEFD0.toInt())) }
                 if (ok) addView(ImageView(context).apply { setImageResource(R.drawable.ic_check); setColorFilter(good) }, FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER))
                 else addView(label("!", 13f, warn, bold = true).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
             }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(12) })

@@ -14,7 +14,7 @@ setup="$P/.SettingsActivity"
 adb shell am start -W -n $setup >/dev/null; shot setup-1-off
 for i in $(seq 20); do adb shell ime list -a -s | grep -q $P && break; sleep 1; done
 adb shell ime enable $P/.KeyboardService; adb shell am force-stop $P; adb shell am start -W -n $setup >/dev/null; shot setup-2-not-chosen
-adb shell ime set $P/.KeyboardService; adb shell am force-stop $P; adb shell am start -W -n $setup >/dev/null; shot setup-3-no-restore
+adb shell ime set $P/.KeyboardService; adb shell input keyevent HOME; sleep 1; adb shell am start -W -n $setup >/dev/null; shot setup-3-no-restore
 adb shell pm grant $P android.permission.WRITE_SECURE_SETTINGS
 for mode in yes no; do
   adb shell cmd uimode night $mode; adb shell am force-stop $P
