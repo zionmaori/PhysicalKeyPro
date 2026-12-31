@@ -404,6 +404,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
     /** A touch on the keys (not a press). Returns true if it was handled here, false to pass it on. */
     private fun onKeysTouch(event: MotionEvent): Boolean {
         try {
+            Log.i("PKPDEBUG", "text=$textField panel=$panelOpen voice=$voiceOn raw=${event.rawX},${event.rawY} t=${event.eventTime} " + TouchLog.motion(event))
             if (!KeysTouchpad.sent(event)) return false
             if (TouchLog.running) TouchLog.add("keyboard", TouchLog.motion(event))
             if (!prefs.flickUp || !textField || panelOpen || voiceOn) { flick.reject(); return false }

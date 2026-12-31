@@ -7,7 +7,7 @@ step() { echo "== $*"; }
 alive() { sleep 4; adb logcat -d -b crash | grep -q . && echo "   CRASH after this step" && adb logcat -d -b crash && adb logcat -b crash -c; adb shell dumpsys activity activities | grep -m1 -i ResumedActivity; }
 FAIL=0; check() { out=$(alive); echo "$out"; case "$out" in *"CRASH after"*) FAIL=1;; esac; }
 
-step "keyboard on"; adb shell ime enable $P/.KeyboardService; adb shell ime set $P/.KeyboardService; check
+step "keyboard on"; for i in $(seq 20); do adb shell ime list -a -s | grep -q $P && break; sleep 1; done; adb shell ime enable $P/.KeyboardService; adb shell ime set $P/.KeyboardService; check
 expect() { if [ "$2" = "$3" ]; then echo "   ok: $1"; else echo "   WRONG: $1: got '$2', expected '$3'"; FAIL=1; fi; }
 current() { adb shell settings get secure default_input_method | tr -d '\r'; }
 expect "PhysicalKeyPro selected" "$(current)" "$P/.KeyboardService"
@@ -57,7 +57,7 @@ for i in range(steps + 1):
 out(command="inject", events=[3, 57, -1, 1, 330, 0, 0, 0, 0]); out(command="delay", duration=300)
 PY
 }
-why() { echo "   window: $region, screen: $size"; cat /tmp/uinput.log | head; adb shell dumpsys input > /tmp/input.txt; grep -n -A6 'touchPad' /tmp/input.txt | head -20
+why() { echo "   window: $region, screen: $size"; cat /tmp/uinput.log | head; adb shell dumpsys input > /tmp/input.txt; adb logcat -d -s PKPDEBUG | tail -14; grep -n -A6 'touchPad' /tmp/input.txt | head -20
   grep 'MotionEvent(' /tmp/input.txt | tail -4 | cut -c1-600; grep -m2 "InputMethod" /tmp/input.txt | cut -c1-600; }
 for f in padflick screenflick; do
   step "flick up in English ($f)"; flicktest $f $f English 36 "33 40" # hel

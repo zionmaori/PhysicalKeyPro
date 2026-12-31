@@ -15,7 +15,7 @@ adb shell input keyevent BACK; adb shell input keyevent HOME
 adb shell pm grant $P android.permission.RECORD_AUDIO
 step "voice key, mic allowed"; adb shell am start -W -n $P/.VoiceKeyActivity; check
 step "voice key pressed again"; adb shell am start -W -n $P/.VoiceKeyActivity; check
-step "keyboard on"; adb shell ime enable $P/.KeyboardService; adb shell ime set $P/.KeyboardService; check
+step "keyboard on"; for i in $(seq 20); do adb shell ime list -a -s | grep -q $P && break; sleep 1; done; adb shell ime enable $P/.KeyboardService; adb shell ime set $P/.KeyboardService; check
 expect() { if [ "$2" = "$3" ]; then echo "   ok: $1"; else echo "   WRONG: $1: got '$2', expected '$3'"; FAIL=1; fi; }
 current() { adb shell settings get secure default_input_method | tr -d '\r'; }
 expect "PhysicalKeyPro selected" "$(current)" "$P/.KeyboardService"
