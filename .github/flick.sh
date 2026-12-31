@@ -16,8 +16,8 @@ step "typing in a text box"; adb shell am start -W -a android.settings.APP_SEARC
 adb shell input keyevent 36 33 40 40 43 62; check
 adb shell dumpsys input_method | grep -m3 -E "mCurMethodId|inputType="
 # Flicks up on the keys, in both languages. The box is opened empty, then half a word is typed.
-boxtext() { local x i; for i in 1 2 3; do # the dump fails while the screen is still changing
-    x=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null); case "$x" in *"<hierarchy"*) break;; esac; sleep 1; done
+boxtext() { local x i; for i in 1 2 3 4 5; do # the dump fails while the screen is still changing
+    x=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null); case "$x" in *android.widget.EditText*) break;; esac; echo "   (screen not readable yet: $(echo "$x" | head -c 150))" >&2; sleep 1; done
   echo "$x" | tr '>' '\n' | grep 'class="android.widget.EditText"' | head -1 | sed 's/.* text="\([^"]*\)".*/\1/'; }
 language() { case "$1" in *[A-Za-z]*) echo English;; ?*) echo Hebrew;; esac; }
 halfword() { # language, first key, other keys
@@ -49,7 +49,8 @@ def axis(c, m): return {"code": c, "info": {"value": 0, "minimum": 0, "maximum":
 out(command="register", name="touchPad", vid=1, pid=1, bus="usb",
     configuration=[{"type": 100, "data": [1, 3]}, {"type": 101, "data": [330]}, {"type": 103, "data": [47, 53, 54, 57]}, {"type": 110, "data": [1]}],
     abs_info=[axis(47, 1), axis(53, w - 1), axis(54, h - 1), axis(57, 65535)])
-out(command="delay", duration=1500)
+# uinput plays the first event before this wait, so send an empty one first.
+out(command="inject", events=[0, 0, 0]); out(command="delay", duration=1500); out(command="inject", events=[0, 0, 0]); out(command="delay", duration=12)
 steps = 8
 for i in range(steps + 1):
     e = [3, 47, 0] + ([3, 57, 1] if i == 0 else []) + [3, 53, w // 2, 3, 54, y - 240 * i // steps] + ([1, 330, 1] if i == 0 else []) + [0, 0, 0]
