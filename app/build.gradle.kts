@@ -11,8 +11,8 @@ android {
         applicationId = "com.zion.physicalkeypro"
         minSdk = 30
         targetSdk = 35
-        versionCode = 25
-        versionName = "0.9.2"
+        versionCode = 26
+        versionName = "0.10"
     }
     buildTypes {
         release {

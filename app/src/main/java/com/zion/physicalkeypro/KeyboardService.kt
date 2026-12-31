@@ -30,6 +30,7 @@ import android.widget.Toast
  *  • Hold a letter: Hebrew → ת ף ץ ״ or the Alt symbol; English → capital.
  *  • Sym: Hebrew tap = ת, hold = bar + symbol sheets; English tap = symbol sheets. Sym again = next page.
  *  • Alt+Space = emoji.  Alt+Enter = voice typing.  Side button = voice key (VoiceKey.kt).
+ *  • Flick up on the keys: finish the word, or add the predicted next one (FlickUp.kt).
  * Screen
  *  • Nothing on screen while typing. The bar ([emoji] [mic] [suggestions] [#?]) shows while a panel
  *    or voice typing is open, or always if "Always show bar" is on (never on the home screen).
@@ -92,9 +93,13 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
     private lateinit var myWords: PersonalWords
     private lateinit var myPairs: PersonalPairs
     private lateinit var clipStore: ClipboardStore
+    private var lastFlick = false // the last automatic change was a flick up (Delete undoes it, without learning)
     private var lastRescue = false // the last automatic change was a language rescue (Delete switches back)
     private var predicting = false // the bar shows next-word predictions
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { safely { onClipChanged() } }
+
+    // Flick up on the keys
+    private val flick = FlickUp()
 
     // Views
     private var root: View? = null
@@ -128,12 +133,13 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
                 prefs.legacyUserWords().forEach { myWords.keep(it) }
                 prefs.clearLegacyUserWords()
                 handler.post { safely { applyPersonal() } }
-                heNext = NextWords(lines("next_he.txt"))
+                heNext = NextWords(lines("next_he.txt"), lines("next_he_everyday.txt"))
                 enNext = NextWords(lines("next_en.txt"))
                 emojiIndex = EmojiIndex(lines("emoji_keywords.txt"))
             } catch (t: Throwable) { log(t) }
         }.start()
         safely { getSystemService(ClipboardManager::class.java)?.addPrimaryClipChangedListener(clipListener) }
+        safely { window?.window?.let { w -> w.callback?.let { w.callback = KeysTouchCallback(it, ::onKeysTouch) } } }
     }
 
     /** Push My words into the dictionaries so they're suggested and never "corrected". */
@@ -252,6 +258,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
             if (!restarting) applyPersonal() // picks up changes made in Settings ▸ My words
             fieldPackage = attribute?.packageName
             inTextBox = textField
+            flick.reset()
             inputStartedAt = SystemClock.uptimeMillis()
             if (!restarting && textField) pickLanguageForApp(technical)
             currentWord = ""
@@ -391,8 +398,42 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
 
     // Keyboard swipe test: log what reaches the keyboard while the test screen is open.
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (TouchLog.running) TouchLog.add("keyboard", TouchLog.motion(event))
-        return super.onGenericMotionEvent(event)
+        return onKeysTouch(event) || super.onGenericMotionEvent(event)
+    }
+
+    /** A touch on the keys (not a press). Returns true if it was handled here, false to pass it on. */
+    private fun onKeysTouch(event: MotionEvent): Boolean {
+        try {
+            if (!KeysTouchpad.sent(event)) return false
+            if (TouchLog.running) TouchLog.add("keyboard", TouchLog.motion(event))
+            if (!prefs.flickUp || !textField || panelOpen || voiceOn) { flick.reject(); return false }
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> flick.down(event.rawX, event.rawY, event.eventTime)
+                MotionEvent.ACTION_POINTER_DOWN -> flick.reject()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    val cut = event.actionMasked == MotionEvent.ACTION_CANCEL
+                    if (flick.up(event.rawX, event.rawY, event.eventTime, cut)) onFlickUp()
+                }
+            }
+            return true // so a swipe on the keys never presses a button on the bar
+        } catch (t: Throwable) { log(t); return false }
+    }
+
+    /** Flick up: finish the word being typed, or add the predicted next word. Delete right after undoes it. */
+    private fun onFlickUp() {
+        val ic = currentInputConnection ?: return
+        if (!ic.getSelectedText(0).isNullOrEmpty()) return
+        refreshWord(true) // the last key may not have been read back yet
+        val typed = currentWord
+        if (typed.isNotEmpty() && !prefs.suggestions(typed.any { KeyMaps.isHebrew(it) })) return // nothing was shown
+        val word = shownSuggestions.firstOrNull()
+        if (TouchLog.running) TouchLog.add("keyboard", "FLICK UP: " + if (word == null) "no suggestion" else "took a suggestion")
+        if (word == null) return
+        pickSuggestion(word)
+        lastAuto = typed to "$word "
+        lastRescue = false
+        lastFlick = true
+        buzz()
     }
 
     override fun onTrackballEvent(event: MotionEvent): Boolean {
@@ -403,11 +444,13 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
         try {
             if (TouchLog.running) TouchLog.add("keyboard", TouchLog.key(event))
+            if (keyCode != KEY_SWIPE) flick.keyDown(keyCode, event.eventTime)
             handleKeyDown(keyCode, event) } catch (t: Throwable) { log(t); super.onKeyDown(keyCode, event) }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
         try {
             if (TouchLog.running) TouchLog.add("keyboard", TouchLog.key(event))
+            flick.keyUp(keyCode)
             handleKeyUp(keyCode, event) } catch (t: Throwable) { log(t); cancelLong(); super.onKeyUp(keyCode, event) }
 
     private fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -470,7 +513,8 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
             currentInputConnection?.apply {
                 beginBatchEdit(); deleteSurroundingText(undo.second.length, 0); commitText(undo.first, 1); endBatchEdit()
             }
-            if (lastRescue) { setLanguage(!hebrew, announce = true); lastRescue = false }
+            if (lastFlick) lastFlick = false
+            else if (lastRescue) { setLanguage(!hebrew, announce = true); lastRescue = false }
             else { myWords.keep(undo.first.lowercase()); applyPersonal() } // you meant it: don't correct it again
             swallowedUps.add(keyCode)
             return true
@@ -589,6 +633,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
             }
             lastAuto = typed to "$rescued "
             lastRescue = true
+            lastFlick = false
             setLanguage(rescued.any { KeyMaps.isHebrew(it) }, announce = true)
             wordFinished(prev, rescued)
             return
@@ -601,6 +646,7 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
             pickSuggestion(chosen) // replaces the word, adds the space, learns
             lastAuto = typed to "$chosen "
             lastRescue = false
+            lastFlick = false
             return
         }
 

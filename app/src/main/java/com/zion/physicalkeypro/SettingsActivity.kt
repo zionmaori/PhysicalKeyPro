@@ -121,7 +121,7 @@ class SettingsActivity : Activity() {
             addView(label("Typing isn't affected. Copy the error and send it to Claude.", 14f, text2).apply { setPadding(0, dp(6), 0, dp(12)) })
             addView(LinearLayout(context).apply {
                 addView(pill("Copy error", primary = true) {
-                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.2 error\n$error"))
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10 error\n$error"))
                     Toast.makeText(this@SettingsActivity, "Copied", Toast.LENGTH_SHORT).show()
                 })
                 addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -218,7 +218,7 @@ class SettingsActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(pill("Copy", primary = true) {
                         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.9.2 error\n$err"))
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10 error\n$err"))
                         Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
                     })
                     addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -226,7 +226,7 @@ class SettingsActivity : Activity() {
                 })
             })
         }
-        root.addView(label("PhysicalKeyPro 0.9.2", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.10", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -389,6 +389,25 @@ class SettingsActivity : Activity() {
             addView(toggle("Show language switch", "Brief עברית / English badge when you hold Space", prefs.languageBadge, last = true) { prefs.languageBadge = it })
         })
 
+        section(root, "Flick up on the keys")
+        root.addView(card(0) {
+            addView(toggle("Flick up to complete", "Finishes the word you're typing, or adds the predicted next word. Delete right after undoes it", prefs.flickUp) { prefs.flickUp = it })
+            addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label("Scroll assistant", 15f, text1))
+                    addView(label("Must be on, with your apps on Sliding Mode 1, or the phone doesn't pass flicks to the keyboard", 12f, text2))
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(pill("Open", primary = false) { openScrollAssistant() })
+            })
+        })
+        root.addView(label(if (prefs.barMode == Prefs.BAR_HIDDEN)
+            "Flicks only work while the suggestion bar is showing. Set Suggestion bar to While typing or Always to use them."
+            else "Flick quickly, without pressing a key, while the suggestion bar is showing. It takes the first suggestion.",
+            12f, text2).apply { setPadding(dp(4), dp(8), dp(4), 0) })
+
         section(root, "Swipe across the keys")
         root.addView(segmented(listOf("Off", "Language", "Suggestion", "Delete word"), prefs.swipeAction) { prefs.swipeAction = it; render() })
         root.addView(label(when (prefs.swipeAction) {
@@ -414,8 +433,8 @@ class SettingsActivity : Activity() {
         section(root, "Shortcuts")
         root.addView(card(0) {
             listOf("Hold Space" to "עברית ⇄ English", "Tap Sym (Hebrew)" to "ת", "Hold Q · P · M" to "ת · ף · ץ",
-                "Hold Sym" to "Bar + symbols", "Alt + Space" to "Emoji", "Alt + Enter" to "Voice typing")
-                .forEachIndexed { i, (k, v) -> addView(pairRow(k, v, last = i == 5)) }
+                "Hold Sym" to "Bar + symbols", "Flick up" to "Complete / next word", "Alt + Space" to "Emoji", "Alt + Enter" to "Voice typing")
+                .forEachIndexed { i, (k, v) -> addView(pairRow(k, v, last = i == 6)) }
         })
     }
 
@@ -740,6 +759,16 @@ class SettingsActivity : Activity() {
             setOnClickListener { go(target) }
         })
         if (!last) addView(divider())
+    }
+
+    /** The Titan's own page for touch on the keys; the phone's main settings if it can't be opened. */
+    private fun openScrollAssistant() {
+        try {
+            startActivity(Intent().setClassName("com.agui.settings", "com.agui.settings.touchpad.ScrollAssistantActivity"))
+        } catch (t: Throwable) {
+            Toast.makeText(this, "Look for Gestures \u25b8 Keyboard gestures \u25b8 Scroll assistant", Toast.LENGTH_LONG).show()
+            try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) } catch (_: Throwable) {}
+        }
     }
 
     private fun toggle(title: String, sub: String, checked: Boolean, last: Boolean = false, onChange: (Boolean) -> Unit): View = LinearLayout(this).apply {

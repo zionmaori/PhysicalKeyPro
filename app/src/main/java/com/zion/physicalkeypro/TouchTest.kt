@@ -102,7 +102,7 @@ class TouchTestActivity : Activity() {
         root.addView(text("Keyboard swipe test", 20f, bold = true))
         root.addView(text("1. Swipe on the keys without pressing: left, right, up, down.\n" +
             "2. Tap \"Capture\" and swipe again.\n" +
-            "3. Tap the text box and swipe once more.\n" +
+            "3. Tap the text box, type a letter so the bar shows, then flick up.\n" +
             "Then tap \"Copy\" and paste the result to Claude.", 13f))
 
         root.addView(LinearLayout(this).apply {

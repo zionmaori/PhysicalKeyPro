@@ -87,6 +87,10 @@ class Prefs(context: Context) {
     var swipeAction: Int
         get() = sp.getInt("swipe_action", SWIPE_LANGUAGE)
         set(v) = sp.edit().putInt("swipe_action", v).apply()
+    /** Flick up on the keys: finish the word, or add the predicted next one. */
+    var flickUp: Boolean
+        get() = b("flick_up", true)
+        set(v) = put("flick_up", v)
     /** Bar: 0 = only while a panel or voice is open (hold Sym), 1 = once you start typing in a box, 2 = always. */
     var barMode: Int
         get() = sp.getInt("bar_mode", if (b("bar_always", false)) BAR_ALWAYS else BAR_WHILE_TYPING)

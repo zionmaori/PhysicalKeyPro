@@ -121,7 +121,7 @@ class PersonalPairs(private val context: Context) {
 }
 
 /** Next-word predictions: built-in pairs from public text, plus your own pairs (weighted much higher). */
-class NextWords(seed: List<String>) {
+class NextWords(seed: List<String>, everyday: List<String> = emptyList()) {
     private val base = HashMap<String, List<Pair<String, Int>>>()
 
     init {
@@ -132,6 +132,13 @@ class NextWords(seed: List<String>) {
                 val i = it.lastIndexOf(':')
                 if (i > 0) it.substring(0, i) to (it.substring(i + 1).toIntOrNull() ?: 1) else null
             }
+        }
+        // Everyday phrases, best first: ahead of the counted pairs, but a few uses of your own still win.
+        for (line in everyday) {
+            val word = line.substringBefore('\t')
+            val top = line.substringAfter('\t', "").split(' ').filter { it.isNotEmpty() }
+            val counted = base[word].orEmpty().filter { it.first !in top }.map { (w, c) -> w to minOf(c, 30) }
+            if (top.isNotEmpty()) base[word] = top.mapIndexed { i, w -> w to 40 - i } + counted
         }
     }
 

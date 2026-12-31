@@ -23,6 +23,52 @@ expect "PhysicalKeyPro selected" "$(current)" "$P/.KeyboardService"
 step "typing in a text box"; adb shell am start -W -a android.settings.APP_SEARCH_SETTINGS; sleep 4
 adb shell input keyevent 36 33 40 40 43 62; check
 adb shell dumpsys input_method | grep -m3 -E "mCurMethodId|inputType="
+# Flicks up on the keys, in both languages. The box is opened empty, then half a word is typed.
+boxtext() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep 'class="android.widget.EditText"' | head -1 | sed 's/.* text="\([^"]*\)".*/\1/'; }
+language() { case "$1" in *[A-Za-z]*) echo English;; ?*) echo Hebrew;; esac; }
+halfword() { # language, first key, other keys
+  adb shell input keyevent HOME; adb shell am force-stop com.android.settings; adb shell am force-stop com.google.android.settings.intelligence
+  adb shell am start -W -a android.settings.APP_SEARCH_SETTINGS >/dev/null; sleep 3; adb shell input keyevent $2; sleep 1
+  if [ "$(language "$(boxtext)")" != "$1" ]; then # hold Space to switch
+    adb shell input keyevent 67; adb shell input keyevent --duration 800 62; sleep 1; adb shell input keyevent $2; sleep 1
+  fi
+  adb shell input keyevent $3; sleep 1; before=$(boxtext); expect "typing in $1" "$(language "$before")" "$1"; }
+flicktest() { # name, flick command, then as halfword
+  halfword "$3" "$4" "$5"
+  $2; sleep 1; after=$(boxtext); echo "   $3, $1: '$before' -> '$after'"
+  if [ -n "$before" ] && [ "${#after}" -gt "${#before}" ] && [ "$(language "$after")" = "$3" ]; then echo "   ok: finished the word"; else echo "   WRONG: did not finish the word"; FAIL=1; fi
+  adb shell input keyevent 67; sleep 1; expect "Delete puts it back" "$(boxtext)" "$before"
+  $2; sleep 1; first=$(boxtext); $2; sleep 1; second=$(boxtext); echo "   second flick: '$first' -> '$second'"
+  if [ "${#second}" -gt "${#first}" ] && [ "$(language "$second")" = "$3" ]; then echo "   ok: added the next word"; else echo "   WRONG: no next word"; FAIL=1; fi; }
+padflick() { adb shell input touchpad swipe 600 600 600 300 100; }
+# The Titan's way: a touch screen called touchPad, whose touches land on the keyboard's window.
+screenflick() {
+  size=$(adb shell wm size | tail -1 | tr -d '\r' | sed 's/.* //'); w=${size%x*}; h=${size#*x}
+  region=$(adb shell dumpsys input | grep "InputMethod" | grep -o 'touchableRegion=[^ ,]*[0-9,<>\[]*[^ ]*' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1)
+  top=$(echo "$region" | sed 's/^\[[0-9]*,\([0-9]*\)\].*/\1/')
+  [ -z "$top" ] && { echo "   (no keyboard window found)"; adb shell dumpsys input | grep -m2 InputMethod | cut -c1-900; return; }
+  python3 - "$w" "$h" "$((top + 20))" <<'PY' | adb shell uinput - >/dev/null 2>&1
+import json, sys
+w, h, y = map(int, sys.argv[1:])
+def out(**k): print(json.dumps(dict(id=1, **k)), flush=True)
+def axis(c, m): return {"code": c, "info": {"value": 0, "minimum": 0, "maximum": m, "fuzz": 0, "flat": 0, "resolution": 0}}
+out(command="register", name="touchPad", vid=1, pid=1, bus="usb",
+    configuration=[{"type": 100, "data": [1, 3]}, {"type": 101, "data": [330]}, {"type": 103, "data": [47, 53, 54, 57]}, {"type": 110, "data": [1]}],
+    abs_info=[axis(47, 1), axis(53, w - 1), axis(54, h - 1), axis(57, 65535)])
+out(command="delay", duration=1500)
+steps = 8
+for i in range(steps + 1):
+    e = [3, 47, 0] + ([3, 57, 1] if i == 0 else []) + [3, 53, w // 2, 3, 54, y - 240 * i // steps] + ([1, 330, 1] if i == 0 else []) + [0, 0, 0]
+    out(command="inject", events=e); out(command="delay", duration=12)
+out(command="inject", events=[3, 57, -1, 1, 330, 0, 0, 0, 0]); out(command="delay", duration=300)
+PY
+}
+for f in padflick screenflick; do
+  step "flick up in English ($f)"; flicktest $f $f English 36 "33 40" # hel
+  step "flick up in Hebrew ($f)"; flicktest $f $f Hebrew 29 "39 49" # שלו
+done
+before=$(boxtext); adb shell input touchpad swipe 600 600 600 300 900; sleep 1; expect "slow swipe up does nothing" "$(boxtext)" "$before"; check
+
 step "voice key in the text box"; adb shell am start -W -n $P/.VoiceKeyActivity; check
 adb shell dumpsys activity activities | grep -m1 ResumedActivity | grep -q VoiceKeyActivity && { echo "   WRONG: opened the note card over a text box"; FAIL=1; }
 adb shell dumpsys activity services | grep -i -m3 "recogni"

@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.9.2
+# PhysicalKeyPro 0.10
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -25,6 +25,7 @@ GitHub builds the app on every push to `main` or `voice-key` (Actions ▸ Build 
 | **Alt + Space** | Emoji |
 | **Alt + Enter** | Voice typing on/off |
 | **Side button** (once set up) | Voice key: voice typing in a text box, a voice note anywhere else |
+| **Flick up** on the keys | Finishes the word, or adds the predicted next one |
 | **Shift / Alt** | Hold it, tap once for one character, or double-tap to lock |
 | **Space** after a typo or half word | Autocorrect: fixes it ("teh" → "the", "בבקשע" → "בבקשה") or finishes it. The bold suggestion is what you'll get |
 | **Delete** right after an autocorrect | Puts back what you typed, and the keyboard learns that word |
@@ -49,11 +50,17 @@ To set it up, open the phone's settings and search for **Shortcut keys**, pick t
 
 On the note card: press the button again, **Enter** or **Save** to keep the note, **Space** to switch עברית ⇄ English, **Discard** to throw it away. Leaving the card keeps the note. It saves and closes by itself after 30 seconds without a word. Notes are under Settings ▸ Voice notes, to copy, share or delete. Only text is kept, not sound.
 
+## Flick up to complete (new in 0.10)
+
+Flick a finger up over the keys, without pressing, while the suggestion bar is showing. It finishes the word you're typing with the first suggestion, or adds the predicted next word after a space, so you can flick several times in a row. **Delete** right after puts back what you had. Turn it off under Settings ▸ Typing ▸ Flick up on the keys.
+
+It needs the phone's **Scroll assistant** (Settings ▸ Gestures ▸ Keyboard gestures) on, with your apps on **Sliding Mode 1**; the same settings section has a button that opens it. The phone then hands touches on the keys to the keyboard's window, which only exists while the bar is showing, so flicks do nothing in **Hold Sym** bar mode. This comes from how other Titan 2 Elite keyboards (PhysiBoard, TitanKeys) work and hasn't been confirmed on the phone yet.
+
 ## Swipe across the keys (new in 0.8)
 
 A **long swipe across the keys, all the way to the edge** (left or right) runs an action you choose in Settings ▸ Typing ▸ Swipe across the keys: switch language (default), type the bold suggestion, or delete the last word. With the emoji or symbol panel open, it flips to the next page.
 
-How it works: the Titan's keyboard touchpad sends key code 404 for that swipe, the same for left and right (found with the swipe test below). Other swipes go to the app as scrolling, and quick flicks are the phone's own navigation gestures, so a keyboard app can't use those.
+How it works: the Titan's keyboard touchpad sends key code 404 for that swipe, the same for left and right (found with the swipe test below). While the bar is hidden, other swipes go to the app as scrolling.
 
 ## Keyboard swipe test (new in 0.7.3)
 
@@ -61,7 +68,7 @@ The Titan 2 Elite's keys are also a touchpad. To find out whether a keyboard app
 
 1. Swipe on the keys without pressing (left, right, up, down).
 2. Tap **Capture** and swipe again.
-3. Tap the text box and swipe once more.
+3. Tap the text box, type a letter so the bar shows, then flick up.
 4. Tap **Copy** and share the log.
 
 The log shows the phone's input devices and every event that reached the test screen ("app") and the keyboard ("keyboard"). It stays in memory only and is cleared when you close the screen.
@@ -88,7 +95,7 @@ Autocorrect is on by default for both languages and works even when the bar is h
 
 All on by default; each has a switch under Settings ▸ Typing ▸ Smarter typing.
 
-- **Next-word predictions**: after a space, the bar suggests the next word. Tap one, or hold **Shift** and press **Space** for the first. Starts from public text and learns the word pairs you type, which quickly take over.
+- **Next-word predictions**: after a space, the bar suggests the next word. Tap one, flick up, or hold **Shift** and press **Space** for the first. Starts from public text and learns the word pairs you type, which quickly take over.
 - **Bigger dictionaries**: 80,000 Hebrew and 60,000 English words.
 - **Wrong-keyboard rescue**: typed `akuo` with English on? Space turns it into **שלום** and switches to Hebrew (and the other way round). Delete right after undoes it and switches back.
 - **Hebrew ׳ and ״**: an apostrophe or quote right after a Hebrew letter becomes ׳ or ״ (צ׳יפס, צה״ל). A closing quote after a word turns back into a normal ".
@@ -126,6 +133,7 @@ Turning off Kika in Android's keyboard list removes the fallback completely.
 | `KeyboardService.kt` | The keyboard: keys, long-press, suggestions, panels, voice |
 | `KeyMaps.kt` | Hebrew layout, long-press letters, Alt symbols, final letters |
 | `Bar.kt` / `PickerPanel.kt` | The bar (normal + voice mode) and the symbol/emoji panel |
+| `FlickUp.kt` | Flick up on the keys: recognising it, and where the touches come in |
 | `VoiceInput.kt` | Speech recognition wrapper and spoken punctuation |
 | `VoiceKey.kt` / `VoiceKeyActivity.kt` / `NoteStore.kt` | Voice key: what the side button opens, the note card, saved notes |
 | `KeepSelected.kt` | Auto-restore, takeover checks and log, boot/update receiver |
