@@ -63,6 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [35, 36]
+        script: [smoke, screens]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -81,14 +82,32 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          script: bash .github/smoke.sh
+          script: bash .github/${{ matrix.script }}.sh
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.script == 'screens'
         with:
           name: screens-${{ matrix.api }}
           path: screens
           if-no-files-found: ignore
+
+      - name: Small copies of the pictures, readable from the log
+        if: always() && matrix.script == 'screens'
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          /tmp/v/bin/python - <<'PY'
+          import base64, glob
+          from PIL import Image
+          files = sorted(glob.glob("screens/*.png"))
+          for n in range(0, len(files), 8):
+              part = files[n:n + 8]
+              sheet = Image.new("RGB", (4 * 490, 2 * 544), "red")
+              for i, f in enumerate(part):
+                  sheet.paste(Image.open(f).convert("RGB").resize((480, 533)), (i % 4 * 490, i // 4 * 544))
+              sheet.save("/tmp/s.jpg", quality=72)
+              print(f"SHEET {n // 8} {' '.join(p[8:-4] for p in part)}")
+              print("DATA " + base64.b64encode(open("/tmp/s.jpg", "rb").read()).decode())
+          PY
 
   publish:
     needs: [build, crash-check]

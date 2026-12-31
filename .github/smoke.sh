@@ -27,6 +27,7 @@ adb shell dumpsys input_method | grep -m3 -E "mCurMethodId|inputType="
 # Flicks up on the keys, in both languages. The box is opened empty, then half a word is typed.
 boxtext() { local x i; for i in 1 2 3 4 5; do # the dump fails while the screen is still changing
     x=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null); case "$x" in *android.widget.EditText*) break;; esac; echo "   (no text box on screen: $(echo "$x" | grep -o 'text="[^"][^"]*"' | head -5 | tr '\n' ' '))" >&2; sleep 1; done
+  case "$x" in *"Search web and more"*) echo "   (the phone went back to its home screen)" >&2;; esac
   echo "$x" | tr '>' '\n' | grep 'class="android.widget.EditText"' | head -1 | sed 's/.* text="\([^"]*\)".*/\1/'; }
 language() { case "$1" in *[A-Za-z]*) echo English;; ?*) echo Hebrew;; esac; }
 halfword() { # language, first key, other keys
@@ -129,27 +130,6 @@ X
   adb shell am start -W -n $P/.SettingsActivity --es page stay; check
 done
 adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q "couldn't open" && { echo "   WRONG: error page shown"; FAIL=1; }
-step "pictures of the settings, on a screen the size of the Titan 2 Elite's"
-mkdir -p screens; adb shell wm size 1080x1200; adb shell wm density 420; sleep 3
-shot() { sleep 2; adb exec-out screencap -p > "screens/$1.png"; }
-for mode in yes no; do
-  adb shell cmd uimode night $mode; adb shell am force-stop $P
-  adb shell am start -W -n $P/.SettingsActivity >/dev/null; sleep 2; shot "$mode-home"
-  for i in 1 2 3; do adb shell input swipe 540 850 540 250 300; shot "$mode-home-$i"; done
-  for page in look typing voice notes stay words; do
-    adb shell am start -W -n $P/.SettingsActivity --es page $page >/dev/null; shot "$mode-$page"
-    adb shell input swipe 540 850 540 250 300; shot "$mode-$page-1"
-  done
-done; check
-step "tabs at the bottom"; adb shell am force-stop $P; adb shell am start -W -n $P/.SettingsActivity >/dev/null; sleep 3
-screentext() { local x i; for i in 1 2 3 4 5; do x=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null); case "$x" in *"<node"*) break;; esac; sleep 1; done; echo "$x" | tr '>' '\n'; }
-tab() { # tap a tab by its label, then look for words that are only on its page
-  local b; b=$(screentext | grep "text=\"$1\"" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9' ' ')
-  set -- "$1" "$2" $b; [ -z "$6" ] && { echo "   WRONG: no $1 tab"; FAIL=1; return; }
-  adb shell input tap $((($3 + $5) / 2)) $((($4 + $6) / 2)); sleep 2
-  if screentext | grep -q "$2"; then echo "   ok: $1 opens"; else echo "   WRONG: $1 did not open"; FAIL=1; fi; }
-tab Typing "Set the rhythm"; tab Appearance 'content-desc="Back"'; tab Home "YOUR KEYBOARD"; check
-adb shell wm size reset; adb shell wm density reset
 echo "== errors the app recovered from"; adb logcat -d | grep -A15 "E PhysicalKeyPro" | head -120
 adb logcat -d | grep -q "E PhysicalKeyPro: error" && FAIL=1
 exit $FAIL
