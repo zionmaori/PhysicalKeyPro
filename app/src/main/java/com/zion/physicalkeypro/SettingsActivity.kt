@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -43,19 +44,21 @@ class SettingsActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
+    private lateinit var screen: FrameLayout
     private var page = PAGE_HOME
     private var night = true
     private var typingHebrew = true
 
     // Screen palette (follows the phone's dark/light mode; the keyboard has its own theme)
-    private val bg get() = if (night) 0xFF0B0B0D.toInt() else 0xFFF2F2F7.toInt()
-    private val cardBg get() = if (night) 0xFF17171A.toInt() else 0xFFFFFFFF.toInt()
-    private val line get() = if (night) 0xFF26262B.toInt() else 0xFFE5E5EA.toInt()
-    private val text1 get() = if (night) 0xFFF2F2F5.toInt() else 0xFF1C1C1E.toInt()
-    private val text2 get() = if (night) 0xFF9A9AA3.toInt() else 0xFF6E6E73.toInt()
-    private val chip get() = if (night) 0xFF2C2C32.toInt() else 0xFFE5E5EA.toInt()
-    private val accent = 0xFF4C9BFF.toInt()
-    private val good = 0xFF3DDC84.toInt()
+    private val bg get() = if (night) 0xFF101210.toInt() else 0xFFF2F4EE.toInt()
+    private val cardBg get() = if (night) 0xFF191D19.toInt() else 0xFFFFFFFF.toInt()
+    private val line get() = if (night) 0xFF343A33.toInt() else 0xFFE0E5DC.toInt()
+    private val text1 get() = if (night) 0xFFF2F3EB.toInt() else 0xFF1B211A.toInt()
+    private val text2 get() = if (night) 0xFFA0A69C.toInt() else 0xFF626B60.toInt()
+    private val chip get() = if (night) 0xFF2C3525.toInt() else 0xFFE8EFDF.toInt()
+    private val accent get() = if (night) 0xFFC7F36B.toInt() else 0xFF456F1C.toInt()
+    private val accentInk get() = if (night) 0xFF1B2410.toInt() else Color.WHITE
+    private val good get() = if (night) 0xFFC7F36B.toInt() else 0xFF26834A.toInt()
     private val warn = 0xFFFFC53D.toInt()
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -67,8 +70,10 @@ class SettingsActivity : Activity() {
         night = Style.isNight(this)
         typingHebrew = prefs.hebrew
         page = intent?.getStringExtra(EXTRA_PAGE) ?: PAGE_HOME
-        scroll = ScrollView(this).apply { setBackgroundColor(bg); isFillViewport = true }
-        setContentView(scroll)
+        screen = FrameLayout(this).apply { setBackgroundColor(bg) }
+        scroll = ScrollView(this).apply { setBackgroundColor(bg); isFillViewport = true; clipToPadding = false }
+        screen.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(screen)
         window.statusBarColor = bg
         window.navigationBarColor = bg
     }
@@ -107,7 +112,7 @@ class SettingsActivity : Activity() {
         val y = scroll.scrollY
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(28))
+            setPadding(dp(16), dp(16), dp(16), dp(if (hasBottomNavigation()) 96 else 28))
         }
         when (page) {
             PAGE_LOOK -> look(root)
@@ -119,7 +124,53 @@ class SettingsActivity : Activity() {
         }
         scroll.removeAllViews()
         scroll.addView(root)
+        screen.removeAllViews()
+        screen.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (hasBottomNavigation()) {
+            screen.addView(bottomNavigation(), FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(68), Gravity.BOTTOM
+            ))
+        }
         scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    private fun hasBottomNavigation() = page == PAGE_HOME || page == PAGE_TYPING || page == PAGE_LOOK
+
+    private fun bottomNavigation(): View = FrameLayout(this).apply {
+        setBackgroundColor(cardBg)
+        addView(View(context).apply { setBackgroundColor(line) },
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1), Gravity.TOP))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            listOf(
+                Triple(PAGE_HOME, R.drawable.ic_keyboard, "Home"),
+                Triple(PAGE_TYPING, R.drawable.ic_text, "Typing"),
+                Triple(PAGE_LOOK, R.drawable.ic_palette, "Appearance"),
+            ).forEach { (target, icon, title) ->
+                val selected = page == target
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    background = if (selected) rounded(chip, dp(14)) else null
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { go(target) }
+                    addView(ImageView(context).apply {
+                        setImageResource(icon)
+                        setColorFilter(if (selected) accent else text2)
+                        contentDescription = title
+                    }, LinearLayout.LayoutParams(dp(20), dp(20)))
+                    addView(label(title, 9f, if (selected) accent else text2, bold = selected).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(3), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                    setMargins(dp(4), 0, dp(4), 0)
+                })
+            }
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     // ================================================================ pages
@@ -127,46 +178,54 @@ class SettingsActivity : Activity() {
     private fun home(root: LinearLayout) {
         root.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
+            addView(iconTile(R.drawable.ic_keyboard, chip, accent, 40).apply {
+                (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(10)
+            })
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label("PhysicalKeyPro", 22f, text1, bold = true))
-                addView(label("Hebrew + English for real keys", 13f, text2))
+                addView(label("PhysicalKeyPro", 17f, text1, bold = true))
+                addView(label("Hebrew + English for real keys", 11f, text2))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(iconTile(R.drawable.ic_keyboard, chip, accent))
+            addView(label("◐", 19f, text2).apply {
+                gravity = Gravity.CENTER
+                background = rounded(cardBg, dp(16), dp(1), line)
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+                setOnClickListener { go(PAGE_LOOK) }
+            })
         })
-        gap(root, 16)
+        gap(root, 22)
+        root.addView(label("YOUR KEYBOARD", 10f, accent, bold = true).apply { letterSpacing = 0.14f })
+        gap(root, 6)
+        root.addView(label("Ready when\nyou are.", 29f, text1, bold = true).apply {
+            letterSpacing = -0.04f
+            setLineSpacing(0f, 0.95f)
+        })
+        gap(root, 6)
+        root.addView(label("Hebrew + English, tuned for real keys.", 12f, text2))
+        gap(root, 14)
 
-        // Status
-        val enabled = KeepSelected.isEnabled(this)
-        val selected = KeepSelected.isSelected(this)
-        val protected = KeepSelected.canRestore(this)
-        when {
-            !enabled -> root.addView(status("Turn on PhysicalKeyPro", "Step 1 of 2: switch it on in the keyboard list", warn, "Turn on") {
-                startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) })
-            !selected -> root.addView(status("Choose PhysicalKeyPro", "Step 2 of 2: pick it as your keyboard", warn, "Choose") {
-                getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() })
-            protected -> root.addView(status("Active and protected", "Switches back by itself if another keyboard takes over", good, null, null))
-            else -> root.addView(status("Active", "Tip: turn on auto-restore so it stays selected", good, "Set up") { go(PAGE_STAY) })
-        }
+        homeStatus(root)
 
-        section(root, "Preview")
-        root.addView(card(0) {
-            addView(label("Hold Sym to show the bar", 13f, text2).apply {
-                gravity = Gravity.CENTER; setPadding(0, dp(18), 0, dp(18))
+        section(root, "Quick preview")
+        root.addView(card(12) {
+            addView(label("Suggestions stay close. Your hands stay on the keys.", 11f, text2).apply {
+                setPadding(dp(2), dp(2), dp(2), dp(8))
             })
             Style.load(prefs.sp, night)
-            addView(KeyBar(context, {}, {}, {}, {}).apply { setSuggestions(listOf("שלום", "hello", "תודה"), autoPick = true) })
+            addView(KeyBar(context, {}, {}, {}, {}).apply {
+                setSuggestions(listOf("שלום", "בבקשה", "תודה"), autoPick = true)
+            })
             clipToOutline = true
         })
 
-        section(root, "Settings")
+        section(root, "Make it yours")
         root.addView(card(0) {
             val theme = Style.THEMES.getOrNull(prefs.sp.getInt(Style.K_THEME, Style.AUTO))?.name?.substringBefore(" (") ?: "Auto"
             val font = Style.FONTS.getOrNull(prefs.sp.getInt(Style.K_FONT, 0))?.label ?: ""
-            navRow(R.drawable.ic_palette, 0xFFC4A6FF.toInt(), "Look & feel", "$theme · $font", PAGE_LOOK)
-            navRow(R.drawable.ic_text, 0xFF7CB4FF.toInt(), "Typing", "Suggestions · auto-complete · keys", PAGE_TYPING)
-            navRow(R.drawable.ic_mic, 0xFFFF8A9A.toInt(), "Voice typing", "Google speech · עברית + English", PAGE_VOICE)
-            navRow(R.drawable.ic_shield, good, "Stay selected", if (protected) "Auto-restore on" else "Auto-restore off", PAGE_STAY, last = true)
+            navRow(R.drawable.ic_palette, 0xFFC4A6FF.toInt(), "Appearance", "$theme · $font", PAGE_LOOK)
+            navRow(R.drawable.ic_mic, 0xFFFF8A9A.toInt(), "Voice typing", "Dictate in Hebrew or English", PAGE_VOICE)
+            val protected = KeepSelected.canRestore(this)
+            navRow(R.drawable.ic_shield, good, "Stay selected", if (protected) "Auto-restore on" else "Setup · auto-restore off", PAGE_STAY, last = true)
         })
 
         section(root, "Try it")
@@ -199,8 +258,75 @@ class SettingsActivity : Activity() {
         root.addView(label("PhysicalKeyPro 0.8.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
+    private fun homeStatus(root: LinearLayout) {
+        val enabled = KeepSelected.isEnabled(this)
+        val selected = KeepSelected.isSelected(this)
+        val protected = KeepSelected.canRestore(this)
+        val statusColor = if (enabled && selected && protected) good else warn
+        val title: String
+        val sub: String
+        val action: String?
+        val actionClick: (() -> Unit)?
+        when {
+            !enabled -> {
+                title = "Turn on PhysicalKeyPro"
+                sub = "Step 1 of 2 · enable it in Android's keyboard list"
+                action = "Turn on"
+                actionClick = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+            }
+            !selected -> {
+                title = "Choose PhysicalKeyPro"
+                sub = "Step 2 of 2 · make it your active keyboard"
+                action = "Choose"
+                actionClick = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() }
+            }
+            !protected -> {
+                title = "Active · auto-restore off"
+                sub = "Set up recovery if another keyboard takes over"
+                action = "Set up"
+                actionClick = { go(PAGE_STAY) }
+            }
+            else -> {
+                title = "Active & protected"
+                sub = "Switches back by itself if another keyboard takes over"
+                action = null
+                actionClick = null
+            }
+        }
+        root.addView(card(16) {
+            background = rounded(if (night && enabled && selected && protected) 0xFF20291D.toInt() else cardBg, dp(18), dp(1), if (night && enabled && selected && protected) 0xFF3C4B32.toInt() else line)
+            addView(label(if (enabled && selected && protected) "●  EVERYTHING IS SET" else "●  SETUP", 10f, statusColor, bold = true).apply {
+                letterSpacing = 0.09f
+            })
+            gap(this, 8)
+            addView(label(title, 18f, text1, bold = true))
+            addView(label(sub, 11f, text2).apply { setPadding(0, dp(3), 0, 0) })
+            if (enabled || selected || protected) {
+                gap(this, 10)
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    listOf("Enabled" to enabled, "Selected" to selected, "Auto-restore" to protected).forEach { (name, isOn) ->
+                        val chipView = label((if (isOn) "✓ " else "○ ") + name, 9f, if (isOn) text1 else text2).apply {
+                            background = rounded(if (isOn) 0x1FFFFFFF else 0x12FFFFFF, dp(20))
+                            setPadding(dp(8), dp(5), dp(8), dp(5))
+                        }
+                        addView(chipView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            marginEnd = dp(5)
+                        })
+                    }
+                })
+            }
+            if (action != null && actionClick != null) {
+                gap(this, 12)
+                addView(pill(action, primary = true, click = actionClick).apply {
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+            }
+        })
+    }
+
     private fun look(root: LinearLayout) {
-        header(root, "Look & feel")
+        header(root, "Appearance")
         Style.load(prefs.sp, night)
         root.addView(card(0) {
             addView(KeyBar(context, {}, {}, {}, {}).apply { setSuggestions(listOf("שלום", "hello", "תודה"), autoPick = true) })
@@ -242,6 +368,8 @@ class SettingsActivity : Activity() {
 
     private fun typing(root: LinearLayout) {
         header(root, "Typing")
+        root.addView(label("Set the rhythm that feels right", 12f, text2))
+        gap(root, 10)
         root.addView(segmented(listOf("עברית", "English"), if (typingHebrew) 0 else 1) { typingHebrew = it == 0; render() })
         gap(root, 12)
         val he = typingHebrew
@@ -338,6 +466,8 @@ class SettingsActivity : Activity() {
             addView(SeekBar(context).apply {
                 max = 8 // 250..650 in 50 ms steps
                 progress = ((prefs.longPressMs - 250) / 50).coerceIn(0, 8)
+                progressTintList = ColorStateList.valueOf(accent)
+                thumbTintList = ColorStateList.valueOf(accent)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
                         val ms = 250 + p * 50
@@ -608,7 +738,7 @@ class SettingsActivity : Activity() {
 
     private fun status(title: String, sub: String, color: Int, action: String?, onAction: (() -> Unit)?) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        background = rounded(cardBg, dp(14))
+        background = rounded(cardBg, dp(17), dp(1), line)
         setPadding(dp(14), dp(12), dp(14), dp(12))
         addView(View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) } },
             LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(12) })
@@ -625,7 +755,7 @@ class SettingsActivity : Activity() {
         textSize = 14f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER
-        setTextColor(if (primary) Color.WHITE else accent)
+        setTextColor(if (primary) accentInk else accent)
         background = if (primary) rounded(accent, dp(18)) else rounded(Color.TRANSPARENT, dp(18), dp(1), accent)
         setPadding(dp(14), dp(8), dp(14), dp(8))
         minHeight = dp(36)
@@ -660,7 +790,20 @@ class SettingsActivity : Activity() {
                 addView(label(title, 15f, text1, bold = true))
                 addView(label(sub, 12f, text2))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val sw = Switch(context).apply { isChecked = checked; setOnCheckedChangeListener { _, on -> onChange(on) } }
+            val sw = Switch(context).apply {
+                isChecked = checked
+                val checkedState = intArrayOf(android.R.attr.state_checked)
+                val uncheckedState = intArrayOf(-android.R.attr.state_checked)
+                thumbTintList = ColorStateList(
+                    arrayOf(checkedState, uncheckedState),
+                    intArrayOf(accent, if (night) 0xFFB6BDB2.toInt() else 0xFF747B70.toInt())
+                )
+                trackTintList = ColorStateList(
+                    arrayOf(checkedState, uncheckedState),
+                    intArrayOf(if (night) 0x665C7740 else 0x66456F1C, if (night) 0xFF3A4038.toInt() else 0xFFD5DAD1.toInt())
+                )
+                setOnCheckedChangeListener { _, on -> onChange(on) }
+            }
             addView(sw)
             setOnClickListener { sw.toggle() }
         })
@@ -723,9 +866,9 @@ class SettingsActivity : Activity() {
                 text = o
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(if (i == selected) text1 else text2)
+                setTextColor(if (i == selected) accentInk else text2)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                background = if (i == selected) rounded(chip, dp(9)) else null
+                background = if (i == selected) rounded(accent, dp(9)) else null
                 setOnClickListener { pick(i) }
             }, LinearLayout.LayoutParams(0, dp(40), 1f))
         }
