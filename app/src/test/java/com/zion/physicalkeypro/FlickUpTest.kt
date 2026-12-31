@@ -34,6 +34,14 @@ class FlickUpTest {
         assertEquals(false, f.up(600f, 300f, 100))
     }
 
+    @Test fun placePicksTheWord() {
+        fun slot(x: Int, count: Int) = FlickUp.slot(x.toFloat(), 0f, 1079f, count)
+        assertEquals(listOf(0, 0, 1, 1, 2, 2), listOf(0, 350, 370, 710, 730, 1079).map { slot(it, 3) })
+        assertEquals(listOf(0, 1, 1), listOf(100, 540, 1000).map { slot(it, 2) })
+        assertEquals(listOf(0, 0, 0), listOf(100, 540, 1000).map { slot(it, 1) })
+        assertEquals(-1, slot(540, 0))
+    }
+
     @Test fun oneFlickCountsOnce() {
         val f = FlickUp()
         f.down(600f, 600f, 0)

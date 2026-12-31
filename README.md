@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.10
+# PhysicalKeyPro 0.10.1
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -25,7 +25,7 @@ GitHub builds the app on every push to `main` or `voice-key` (Actions ▸ Build 
 | **Alt + Space** | Emoji |
 | **Alt + Enter** | Voice typing on/off |
 | **Side button** (once set up) | Voice key: voice typing in a text box, a voice note anywhere else |
-| **Flick up** on the keys | Finishes the word, or adds the predicted next one |
+| **Flick up** on the keys | Finishes the word, or adds the next one: left, middle or right word by where you flick |
 | **Shift / Alt** | Hold it, tap once for one character, or double-tap to lock |
 | **Space** after a typo or half word | Autocorrect: fixes it ("teh" → "the", "בבקשע" → "בבקשה") or finishes it. The bold suggestion is what you'll get |
 | **Delete** right after an autocorrect | Puts back what you typed, and the keyboard learns that word |
@@ -52,9 +52,9 @@ On the note card: press the button again, **Enter** or **Save** to keep the note
 
 ## Flick up to complete (new in 0.10)
 
-Flick a finger up over the keys, without pressing, while the suggestion bar is showing. It finishes the word you're typing with the first suggestion, or adds the predicted next word after a space, so you can flick several times in a row. **Delete** right after puts back what you had. Turn it off under Settings ▸ Typing ▸ Flick up on the keys.
+Flick a finger up over the keys, without pressing, while the suggestion bar is showing. It finishes the word you're typing, or adds a predicted next word after a space, so you can flick several times in a row. Flick on the **left, middle or right** of the keys to pick the left, middle or right word on the bar (new in 0.10.1); with fewer than three words, the empty places pick the last one. **Delete** right after puts back what you had. Turn it off under Settings ▸ Typing ▸ Flick up on the keys.
 
-It needs the phone's **Scroll assistant** (Settings ▸ Gestures ▸ Keyboard gestures) on, with your apps on **Sliding Mode 1**; the same settings section has a button that opens it. The phone then hands touches on the keys to the keyboard's window, which only exists while the bar is showing, so flicks do nothing in **Hold Sym** bar mode. This comes from how other Titan 2 Elite keyboards (PhysiBoard, TitanKeys) work and hasn't been confirmed on the phone yet.
+It needs the phone's **Scroll assistant** (Settings ▸ Gestures ▸ Keyboard gestures) on, with your apps on **Sliding Mode 1**; the same settings section has a button that opens it. The phone then hands touches on the keys to the keyboard's window, which only exists while the bar is showing, so flicks do nothing in **Hold Sym** bar mode. This comes from how other Titan 2 Elite keyboards (PhysiBoard, TitanKeys) work and is confirmed on the Titan 2 Elite.
 
 ## Swipe across the keys (new in 0.8)
 

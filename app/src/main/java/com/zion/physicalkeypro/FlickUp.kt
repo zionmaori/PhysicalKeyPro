@@ -21,9 +21,21 @@ class FlickUp {
         const val MIN_CUT_SPEED = 2f
         /** A held key repeats well within this. The Titan's Fn key never reports its release, so it can't count as held forever. */
         const val HELD_MS = 700L
+
+        /**
+         * Which of [count] suggestions a flick picks: the left, middle or right one, by the third of the keys it started in.
+         * With fewer than three words, the places without one pick the last word. -1 when there are none.
+         */
+        fun slot(startX: Float, min: Float, max: Float, count: Int): Int {
+            if (count <= 0) return -1
+            val third = if (max > min) ((startX - min) / (max - min) * 3).toInt().coerceIn(0, 2) else 0
+            return minOf(third, count - 1)
+        }
     }
 
-    private var x = 0f
+    /** Where the finger landed. */
+    var x = 0f
+        private set
     private var y = 0f
     private var time = 0L
     private var tracking = false
@@ -56,6 +68,12 @@ class FlickUp {
 /** The touch layer over the Titan's keys. Depending on the phone's settings it reports as a touchpad or as a touch screen. */
 object KeysTouchpad {
     const val DEVICE = "touchPad"
+    private const val WIDTH = 1079f // the Titan 2 Elite's, if the phone doesn't say
+    /** Left and right edge of the touch layer, in the same units as the event's x. */
+    fun edges(e: MotionEvent): Pair<Float, Float> {
+        val r = e.device?.getMotionRange(MotionEvent.AXIS_X, e.source)
+        return if (r != null && r.range > 0) r.min to r.max else 0f to WIDTH
+    }
     fun sent(e: MotionEvent) = e.isFromSource(InputDevice.SOURCE_TOUCHPAD) || e.device?.name == DEVICE
 }
 

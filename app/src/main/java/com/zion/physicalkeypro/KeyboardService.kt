@@ -412,22 +412,29 @@ class KeyboardService : InputMethodService(), VoiceInput.Listener {
                 MotionEvent.ACTION_POINTER_DOWN -> flick.reject()
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     val cut = event.actionMasked == MotionEvent.ACTION_CANCEL
-                    if (flick.up(event.rawX, event.rawY, event.eventTime, cut)) onFlickUp()
+                    if (flick.up(event.rawX, event.rawY, event.eventTime, cut)) {
+                        val (left, right) = KeysTouchpad.edges(event)
+                        onFlickUp(flick.x, left, right)
+                    }
                 }
             }
             return true // so a swipe on the keys never presses a button on the bar
         } catch (t: Throwable) { log(t); return false }
     }
 
-    /** Flick up: finish the word being typed, or add the predicted next word. Delete right after undoes it. */
-    private fun onFlickUp() {
+    /**
+     * Flick up: finish the word being typed, or add a predicted next word: the left, middle or right one on the bar,
+     * by where on the keys the flick started. Delete right after undoes it.
+     */
+    private fun onFlickUp(startX: Float, left: Float, right: Float) {
         val ic = currentInputConnection ?: return
         if (!ic.getSelectedText(0).isNullOrEmpty()) return
         refreshWord(true) // the last key may not have been read back yet
         val typed = currentWord
         if (typed.isNotEmpty() && !prefs.suggestions(typed.any { KeyMaps.isHebrew(it) })) return // nothing was shown
-        val word = shownSuggestions.firstOrNull()
-        if (TouchLog.running) TouchLog.add("keyboard", "FLICK UP: " + if (word == null) "no suggestion" else "took a suggestion")
+        val slot = FlickUp.slot(startX, left, right, shownSuggestions.size)
+        val word = shownSuggestions.getOrNull(slot)
+        if (TouchLog.running) TouchLog.add("keyboard", "FLICK UP: " + if (word == null) "no suggestion" else "took suggestion ${slot + 1} (started at x=%.0f of %.0f-%.0f)".format(startX, left, right))
         if (word == null) return
         pickSuggestion(word)
         lastAuto = typed to "$word "

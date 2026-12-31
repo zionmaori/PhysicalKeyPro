@@ -121,7 +121,7 @@ class SettingsActivity : Activity() {
             addView(label("Typing isn't affected. Copy the error and send it to Claude.", 14f, text2).apply { setPadding(0, dp(6), 0, dp(12)) })
             addView(LinearLayout(context).apply {
                 addView(pill("Copy error", primary = true) {
-                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10 error\n$error"))
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10.1 error\n$error"))
                     Toast.makeText(this@SettingsActivity, "Copied", Toast.LENGTH_SHORT).show()
                 })
                 addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -218,7 +218,7 @@ class SettingsActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(pill("Copy", primary = true) {
                         getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10 error\n$err"))
+                            android.content.ClipData.newPlainText("PhysicalKeyPro error", "PhysicalKeyPro 0.10.1 error\n$err"))
                         Toast.makeText(this@SettingsActivity, "Copied. Paste it to Claude", Toast.LENGTH_SHORT).show()
                     })
                     addView(View(context), LinearLayout.LayoutParams(dp(8), 1))
@@ -226,7 +226,7 @@ class SettingsActivity : Activity() {
                 })
             })
         }
-        root.addView(label("PhysicalKeyPro 0.10", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
+        root.addView(label("PhysicalKeyPro 0.10.1", 12f, text2).apply { gravity = Gravity.CENTER; setPadding(0, dp(20), 0, 0) })
     }
 
     private fun look(root: LinearLayout) {
@@ -391,7 +391,7 @@ class SettingsActivity : Activity() {
 
         section(root, "Flick up on the keys")
         root.addView(card(0) {
-            addView(toggle("Flick up to complete", "Finishes the word you're typing, or adds the predicted next word. Delete right after undoes it", prefs.flickUp) { prefs.flickUp = it })
+            addView(toggle("Flick up to complete", "Finishes the word you're typing, or adds the next one. Flick on the left, middle or right of the keys to pick that word. Delete right after undoes it", prefs.flickUp) { prefs.flickUp = it })
             addView(LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -405,7 +405,7 @@ class SettingsActivity : Activity() {
         })
         root.addView(label(if (prefs.barMode == Prefs.BAR_HIDDEN)
             "Flicks only work while the suggestion bar is showing. Set Suggestion bar to While typing or Always to use them."
-            else "Flick quickly, without pressing a key, while the suggestion bar is showing. It takes the first suggestion.",
+            else "Flick quickly, without pressing a key, while the suggestion bar is showing.",
             12f, text2).apply { setPadding(dp(4), dp(8), dp(4), 0) })
 
         section(root, "Swipe across the keys")

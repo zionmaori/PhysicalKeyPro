@@ -54,9 +54,9 @@ screenflick() {
   region=$(adb shell dumpsys input | grep "InputMethod" | grep -o 'touchableRegion=[^ ,]*[0-9,<>\[]*[^ ]*' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1)
   top=$(echo "$region" | sed 's/^\[[0-9]*,\([0-9]*\)\].*/\1/')
   [ -z "$top" ] && { echo "   (no keyboard window found)"; adb shell dumpsys input | grep -m2 InputMethod | cut -c1-900; return; }
-  python3 - "$w" "$h" "$((top + 20))" <<'PY' | adb shell uinput - > /tmp/uinput.log 2>&1
+  python3 - "$w" "$h" "$((top + 20))" "${1:-3}" <<'PY' | adb shell uinput - > /tmp/uinput.log 2>&1
 import json, sys
-w, h, y = map(int, sys.argv[1:])
+w, h, y, place = map(int, sys.argv[1:]) # place: sixths of the width
 def out(**k): print(json.dumps(dict(id=1, **k)), flush=True)
 def axis(c, m): return {"code": c, "info": {"value": 0, "minimum": 0, "maximum": m, "fuzz": 0, "flat": 0, "resolution": 0}}
 out(command="register", name="touchPad", vid=1, pid=1, bus="usb",
@@ -66,7 +66,7 @@ out(command="register", name="touchPad", vid=1, pid=1, bus="usb",
 out(command="inject", events=[0, 0, 0]); out(command="delay", duration=1500); out(command="inject", events=[0, 0, 0]); out(command="delay", duration=12)
 steps = 8
 for i in range(steps + 1):
-    e = [3, 47, 0] + ([3, 57, 1] if i == 0 else []) + [3, 53, w // 2, 3, 54, y - 240 * i // steps] + ([1, 330, 1] if i == 0 else []) + [0, 0, 0]
+    e = [3, 47, 0] + ([3, 57, 1] if i == 0 else []) + [3, 53, w * place // 6, 3, 54, y - 240 * i // steps] + ([1, 330, 1] if i == 0 else []) + [0, 0, 0]
     out(command="inject", events=e); out(command="delay", duration=12)
 out(command="inject", events=[3, 57, -1, 1, 330, 0, 0, 0, 0]); out(command="delay", duration=300)
 PY
@@ -77,6 +77,16 @@ for f in padflick screenflick; do
   step "flick up in English ($f)"; flicktest $f $f English 36 "33 40" # hel
   step "flick up in Hebrew ($f)"; flicktest $f $f Hebrew 29 "39 49" # שלו
 done
+placeround() { # language, first key, other keys: left, middle and right must each give another word
+  halfword "$1" "$2" "$3"; local got=""
+  for place in 1 3 5; do
+    screenflick $place; sleep 1; w=$(boxtext); echo "   $1, place $place of 6: '$before' -> '$w'"; got="$got$w
+"; adb shell input keyevent 67; sleep 1
+  done
+  expect "$1: three places, three words" "$(printf '%s' "$got" | grep -vxF "$before" | grep . | sort -u | wc -l)" 3; }
+placetest() { local failed=$FAIL; : > /tmp/novisible; placeround "$@" 2> >(tee /tmp/novisible); sleep 1
+  if [ -s /tmp/novisible ] && [ "$FAIL" != "$failed" ]; then echo "   once more, the text box was gone"; FAIL=$failed; placeround "$@"; fi; }
+step "flick on the left, middle and right"; placetest English 36 "33 40"; placetest Hebrew 29 "39 49"
 before=$(boxtext); adb shell input touchpad swipe 600 600 600 300 900; sleep 1; expect "slow swipe up does nothing" "$(boxtext)" "$before"; check
 
 step "voice key in the text box"; adb shell am start -W -n $P/.VoiceKeyActivity; check
