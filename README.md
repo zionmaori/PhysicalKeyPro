@@ -1,4 +1,4 @@
-# PhysicalKeyPro 0.10.1
+# PhysicalKeyPro 0.11
 
 A Hebrew/English keyboard for phones with real keys, such as the Unihertz Titan 2 Elite. Built to replace Kika.
 
@@ -137,7 +137,7 @@ Turning off Kika in Android's keyboard list removes the fallback completely.
 | `VoiceInput.kt` | Speech recognition wrapper and spoken punctuation |
 | `VoiceKey.kt` / `VoiceKeyActivity.kt` / `NoteStore.kt` | Voice key: what the side button opens, the note card, saved notes |
 | `KeepSelected.kt` | Auto-restore, takeover checks and log, boot/update receiver |
-| `SettingsActivity.kt` | Settings home + Look, Typing, Voice and Stay selected pages |
+| `SettingsActivity.kt` | Settings home with tabs (Home, Typing, Appearance), Voice, Voice notes and Stay selected pages |
 | `Prefs.kt` / `Style.kt` | All settings, and themes, accents, fonts and sizes |
 | `Emojis.kt` / `Symbols.kt` / `WordList.kt` | Emoji, symbol sheets, word suggestions and autocorrect |
 | `Learning.kt` | My words, your word pairs, next-word predictions |

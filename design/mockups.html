@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhysicalKeyPro · UI concept</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #101210;
+      --surface: #191c19;
+      --surface-raised: #222622;
+      --line: #343a33;
+      --text: #f2f3eb;
+      --muted: #a0a69c;
+      --lime: #c7f36b;
+      --lime-ink: #1b2410;
+      --mint: #8de0b5;
+      --amber: #f1bc76;
+      --red: #f17873;
+      --radius: 22px;
+      font-family: Inter, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 80% 5%, #283225 0, transparent 30rem),
+        var(--canvas);
+      color: var(--text);
+    }
+
+    .board { max-width: 1440px; margin: 0 auto; padding: 48px 54px 64px; }
+    .masthead { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 12px; background: var(--lime); color: var(--lime-ink);
+      font-size: 19px; font-weight: 850;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+      border: 1px solid var(--line); border-radius: 99px; color: var(--muted);
+      font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .tag:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+    .intro { max-width: 710px; margin: 48px 0 34px; }
+    .eyebrow { color: var(--lime); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 12px 0 14px; font-size: clamp(34px, 5vw, 58px); line-height: 1.03; letter-spacing: -.055em; }
+    .intro p { max-width: 590px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+
+    .screens { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 28px; align-items: start; }
+    .screen-wrap { min-width: 0; }
+    .screen-meta { display: flex; align-items: center; gap: 11px; margin: 0 0 12px 5px; }
+    .screen-number { color: var(--lime); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+    .screen-title { font-size: 14px; font-weight: 630; }
+    .phone {
+      width: 100%; max-width: 350px; min-height: 700px; margin: 0 auto;
+      overflow: hidden; position: relative; border: 1px solid #454b43;
+      border-radius: 34px; background: #101210;
+      box-shadow: 0 24px 65px #0008, inset 0 0 0 5px #080908;
+    }
+    .statusbar { height: 36px; padding: 13px 22px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 650; }
+    .status-icons { color: #dce2d5; letter-spacing: 2px; }
+    .app { padding: 10px 19px 24px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 20px; }
+    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.025em; }
+    .mini-mark { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 10px; background: var(--lime); color: var(--lime-ink); font-weight: 900; }
+    .avatar { height: 31px; width: 31px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+    .greeting { font-size: 29px; letter-spacing: -.05em; line-height: 1.1; margin: 19px 0 7px; font-weight: 620; }
+    .subhead { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .status-card {
+      position: relative; overflow: hidden; margin: 20px 0; padding: 17px;
+      border-radius: 19px; background: linear-gradient(145deg, #26321e, #20271d 70%);
+      border: 1px solid #45543a;
+    }
+    .status-card:after { content: "✓"; position: absolute; right: 14px; top: 9px; color: #d8fa9b1c; font-size: 94px; font-weight: 800; }
+    .status-label { display: flex; align-items: center; gap: 7px; color: var(--lime); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .status-label:before { content: ""; width: 7px; height: 7px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 12px #c7f36b99; }
+    .status-card h3 { margin: 12px 0 4px; font-size: 19px; letter-spacing: -.035em; }
+    .status-card p { max-width: 225px; margin: 0; color: #bac5ad; font-size: 11px; line-height: 1.5; }
+    .status-foot { display: flex; align-items: center; gap: 7px; margin-top: 15px; color: #dae4d1; font-size: 10px; }
+    .status-foot span { padding: 5px 8px; border-radius: 99px; background: #ffffff0b; }
+    .section-heading { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 1px 10px; }
+    .section-heading h3 { margin: 0; font-size: 13px; font-weight: 650; }
+    .section-heading span { color: var(--muted); font-size: 10px; }
+    .preview-card, .group-card { border: 1px solid #292d29; background: var(--surface); border-radius: 17px; }
+    .preview-card { padding: 13px; }
+    .preview-caption { color: var(--muted); font-size: 10px; margin: 0 0 12px; }
+    .suggestion-bar { display: flex; align-items: center; min-height: 39px; gap: 6px; }
+    .icon-pill { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 9px; color: var(--text); background: #272c27; font-size: 14px; }
+    .suggestions { min-width: 0; flex: 1; display: flex; justify-content: space-around; color: #e5e9df; font-size: 11px; }
+    .suggestions span:nth-child(2) { color: var(--lime); font-weight: 700; }
+    .lang-pill { padding: 5px 7px; border-radius: 7px; border: 1px solid #394037; color: var(--muted); font-size: 9px; }
+    .settings-list { overflow: hidden; }
+    .setting-row { min-height: 61px; display: flex; align-items: center; gap: 11px; padding: 10px 12px; }
+    .setting-row + .setting-row { border-top: 1px solid #2c302c; }
+    .setting-icon { flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; font-size: 15px; }
+    .setting-text { min-width: 0; flex: 1; }
+    .setting-text b { display: block; font-size: 11px; font-weight: 620; }
+    .setting-text small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .chevron { color: #72796f; font-size: 18px; }
+    .nav {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 20px 20px;
+      display: flex; justify-content: space-around; border-top: 1px solid #292d29;
+      background: #121412f2;
+    }
+    .nav-item { display: grid; justify-items: center; gap: 4px; min-width: 52px; color: #81877e; font-size: 9px; }
+    .nav-item b { font-size: 16px; font-weight: 500; }
+    .nav-item.active { color: var(--lime); }
+    .subpage { display: flex; align-items: center; gap: 12px; margin: 14px 0 22px; }
+    .back { color: var(--lime); font-size: 19px; }
+    .subpage h2 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+    .subpage small { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
+    .segmented { display: flex; gap: 4px; padding: 4px; border: 1px solid #303530; background: #1c201c; border-radius: 12px; }
+    .segmented span { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; color: var(--muted); font-size: 11px; }
+    .segmented .selected { background: var(--lime); color: var(--lime-ink); font-weight: 750; }
+    .group-label { margin: 18px 1px 8px; color: #a4ac9f; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .switch { width: 34px; height: 20px; padding: 3px; border-radius: 20px; background: #465044; }
+    .switch:after { content: ""; display: block; width: 14px; height: 14px; margin-left: 14px; border-radius: 50%; background: var(--lime); }
+    .switch.off { background: #3a3e39; }
+    .switch.off:after { margin-left: 0; background: #989e94; }
+    .setting-row.compact { min-height: 55px; }
+    .setting-row.compact .setting-text b { font-size: 10px; }
+    .setting-row.compact .setting-text small { font-size: 8px; }
+    .lang-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 1px 9px; }
+    .lang-header span { font-size: 10px; color: var(--muted); }
+    .helper { margin-top: 13px; padding: 12px; border-radius: 14px; background: #1d251b; border: 1px solid #384333; }
+    .helper-head { display: flex; align-items: center; gap: 8px; color: var(--lime); font-size: 10px; font-weight: 700; }
+    .helper p { margin: 6px 0 0; color: #b0b8a8; font-size: 9px; line-height: 1.5; }
+
+    /* Third screen: the real keyboard is physical; the app only adds a smart control strip. */
+    .chat-head { display: flex; gap: 10px; align-items: center; padding: 10px 0 15px; border-bottom: 1px solid #292d29; }
+    .contact-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #394435; color: #d7e2d0; font-size: 13px; }
+    .chat-name b { display: block; font-size: 11px; }
+    .chat-name small { color: var(--muted); font-size: 9px; }
+    .chat-content { height: 205px; display: flex; flex-direction: column; justify-content: end; gap: 8px; padding: 14px 0; }
+    .bubble { max-width: 83%; padding: 10px 12px; border-radius: 15px; font-size: 11px; line-height: 1.45; }
+    .bubble.in { align-self: flex-start; background: #242924; color: #e4e9df; border-bottom-left-radius: 5px; }
+    .bubble.out { align-self: flex-end; background: #34452d; color: #eff7e8; border-bottom-right-radius: 5px; }
+    .bubble time { display: block; margin-top: 4px; color: #9aaa91; text-align: right; font-size: 8px; }
+    .composer { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid #343a33; border-radius: 16px; background: #1b1f1b; }
+    .composer .clip { color: #a2aa9e; font-size: 15px; }
+    .typed { flex: 1; color: #f0f2ec; font-size: 11px; }
+    .caret { display: inline-block; width: 1px; height: 12px; margin-left: 2px; vertical-align: -2px; background: var(--lime); }
+    .send { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 10px; background: var(--lime); color: var(--lime-ink); font-size: 14px; }
+    .keyboard-preview { margin-top: 10px; padding: 10px 11px 12px; border: 1px solid #384036; border-radius: 15px; background: #20251f; }
+    .kb-top { display: flex; justify-content: space-between; align-items: center; color: #bbc3b5; font-size: 9px; }
+    .kb-top strong { color: var(--lime); font-size: 9px; letter-spacing: .04em; }
+    .physical-label { display: flex; justify-content: space-between; align-items: center; margin: 14px 1px 8px; color: var(--muted); font-size: 9px; }
+    .hardware { padding: 11px 10px 8px; border-radius: 18px; border: 1px solid #4b504b; background: linear-gradient(150deg, #282c29, #181b19); box-shadow: inset 0 1px #ffffff0b, 0 8px 15px #0004; }
+    .hw-row { display: flex; justify-content: center; gap: 5px; margin: 4px 0; }
+    .hw-key { flex: 1; height: 27px; display: grid; place-items: center; position: relative; border: 1px solid #454a45; border-radius: 6px; background: linear-gradient(#363b37, #252925); color: #eef0e9; font-size: 10px; box-shadow: 0 2px #121512; }
+    .hw-key small { position: absolute; right: 3px; top: 2px; color: #a0a69b; font-size: 6px; }
+    .hw-key.special { color: var(--lime); font-size: 8px; }
+    .hw-row:last-child .hw-key { height: 23px; }
+    .device-note { margin-top: 10px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .device-note span { color: var(--lime); font-size: 14px; }
+    .home-indicator { width: 92px; height: 4px; position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); border-radius: 5px; background: #858a82; opacity: .65; }
+    .design-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+    .note { padding: 14px 16px; border-top: 1px solid #373d35; }
+    .note b { display: block; margin-bottom: 5px; color: var(--lime); font-size: 11px; }
+    .note span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .footer { margin-top: 32px; color: #70776e; font-size: 10px; }
+    @media (max-width: 970px) {
+      .board { padding: 32px 24px 48px; }
+      .screens { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+      .screen-wrap:last-child { grid-column: 1 / -1; }
+      .screen-wrap:last-child .phone { max-width: 350px; }
+      .design-notes { grid-template-columns: 1fr; gap: 0; }
+    }
+    @media (max-width: 620px) {
+      .board { padding: 24px 16px 38px; }
+      .masthead { align-items: flex-start; }
+      .tag { font-size: 9px; white-space: nowrap; }
+      .intro { margin: 36px 0 25px; }
+      .screens { grid-template-columns: 1fr; gap: 25px; }
+      .screen-wrap:last-child { grid-column: auto; }
+      .phone { max-width: 360px; min-height: 680px; }
+      .design-notes { margin-top: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark">⌘</span><span>PhysicalKeyPro</span></div>
+      <div class="tag">UI / UX concept · 01</div>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">Made for the keys you already have</div>
+      <h1>Less setup.<br>More typing.</h1>
+      <p>A calmer, more tactile direction for the Hebrew + English keyboard app: make keyboard readiness obvious, put the important controls up front, and show how the smart bar works with real keys.</p>
+    </section>
+
+    <section class="screens" aria-label="Three Android app mockups">
+      <article class="screen-wrap">
+        <div class="screen-meta"><span class="screen-number">01</span><span class="screen-title">Home · ready at a glance</span></div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="status-icons">▰ ◉ ▰</span></div>
+          <div class="app">
+            <div class="topline">
+              <div class="wordmark"><span class="mini-mark">⌘</span>PhysicalKeyPro</div>
+              <div class="avatar">☼</div>
+            </div>
+            <div class="eyebrow">Your keyboard</div>
+            <h2 class="greeting">Ready when<br>you are.</h2>
+            <div class="subhead">Hebrew + English, tuned for real keys.</div>
+
+            <div class="status-card">
+              <div class="status-label">Everything is set</div>
+              <h3>Active & protected</h3>
+              <p>PhysicalKeyPro is selected and will switch back if another keyboard takes over.</p>
+              <div class="status-foot"><span>✓ Enabled</span><span>✓ Selected</span><span>✓ Auto-restore</span></div>
+            </div>
+
+            <div class="section-heading"><h3>Quick preview</h3><span>Hold Sym to open</span></div>
+            <div class="preview-card">
+              <p class="preview-caption">Suggestions stay close. Your hands stay on the keys.</p>
+              <div class="suggestion-bar">
+                <span class="icon-pill">☺</span><span class="icon-pill">♩</span>
+                <div class="suggestions"><span>שלום</span><span>בבקשה</span><span>תודה</span></div>
+                <span class="lang-pill">עב</span>
+              </div>
+            </div>
+
+            <div class="section-heading"><h3>Make it yours</h3><span>All settings</span></div>
+            <div class="group-card settings-list">
+              <div class="setting-row">
+                <span class="setting-icon" style="background:#292b31;color:#cfb4ff">◐</span>
+                <span class="setting-text"><b>Look & feel</b><small>Theme, color, size</small></span><span class="chevron">›</span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-icon" style="background:#252d26;color:#c7f36b">⌨</span>
+                <span class="setting-text"><b>Typing</b><small>Suggestions, corrections, keys</small></span><span class="chevron">›</span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-icon" style="background:#302527;color:#f39a9b">♫</span>
+                <span class="setting-text"><b>Voice typing</b><small>Dictate in either language</small></span><span class="chevron">›</span>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <div class="nav-item active"><b>⌂</b>Home</div>
+            <div class="nav-item"><b>⌨</b>Typing</div>
+            <div class="nav-item"><b>◐</b>Appearance</div>
+          </nav>
+          <div class="home-indicator"></div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-meta"><span class="screen-number">02</span><span class="screen-title">Typing · useful controls first</span></div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="status-icons">▰ ◉ ▰</span></div>
+          <div class="app">
+            <div class="subpage"><span class="back">‹</span><div><h2>Typing</h2><small>Set the rhythm that feels right</small></div></div>
+            <div class="segmented"><span class="selected">עברית</span><span>English</span></div>
+            <div class="group-label">While you type</div>
+            <div class="group-card settings-list">
+              <div class="setting-row compact">
+                <span class="setting-icon" style="background:#263023;color:#c7f36b">✦</span>
+                <span class="setting-text"><b>Word suggestions</b><small>Three quick picks on the bar</small></span><span class="switch"></span>
+              </div>
+              <div class="setting-row compact">
+                <span class="setting-icon" style="background:#302a20;color:#f1bc76">↻</span>
+                <span class="setting-text"><b>Fix typos on Space</b><small>Delete right after to undo</small></span><span class="switch"></span>
+              </div>
+              <div class="setting-row compact">
+                <span class="setting-icon" style="background:#252d32;color:#8bd1e4">א</span>
+                <span class="setting-text"><b>Smart final letters</b><small>מ becomes ם at word end</small></span><span class="switch"></span>
+              </div>
+            </div>
+
+            <div class="group-label">Smart shortcuts</div>
+            <div class="group-card settings-list">
+              <div class="setting-row compact">
+                <span class="setting-icon" style="background:#292631;color:#c9a9f1">⇄</span>
+                <span class="setting-text"><b>Language for each app</b><small>WhatsApp in Hebrew, Gmail in English</small></span><span class="switch"></span>
+              </div>
+              <div class="setting-row compact">
+                <span class="setting-icon" style="background:#292d26;color:#c7f36b">↗</span>
+                <span class="setting-text"><b>Type anywhere</b><small>Start typing without tapping first</small></span><span class="switch"></span>
+              </div>
+            </div>
+
+            <div class="lang-header"><span>Suggestion bar</span><span>Change ›</span></div>
+            <div class="segmented"><span>Hold Sym</span><span class="selected">While typing</span><span>Always</span></div>
+            <div class="helper">
+              <div class="helper-head">⌨ &nbsp;Long-press keys · 350 ms</div>
+              <p>Hold Q · P · M for ת · ף · ץ. Hold Space to switch Hebrew ⇄ English.</p>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-meta"><span class="screen-number">03</span><span class="screen-title">In use · physical keys stay center stage</span></div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="status-icons">▰ ◉ ▰</span></div>
+          <div class="app">
+            <div class="chat-head">
+              <div class="back">‹</div><div class="contact-avatar">נ</div>
+              <div class="chat-name"><b>Noa</b><small>online</small></div>
+              <div style="margin-left:auto;color:#a0a69c;font-size:15px">⋮</div>
+            </div>
+            <div class="chat-content">
+              <div class="bubble in" dir="rtl">אתה כבר בדרך?<time>9:39</time></div>
+              <div class="bubble out" dir="rtl">כן, עוד עשר דקות מגיע 🙌<time>9:40 · ✓✓</time></div>
+            </div>
+            <div class="composer" dir="rtl">
+              <span class="clip">＋</span>
+              <span class="typed">אני כבר יוצא<span class="caret"></span></span>
+              <span class="send">➤</span>
+            </div>
+            <div class="keyboard-preview">
+              <div class="kb-top"><span>☺ &nbsp;♫</span><strong>בבקשה</strong><span>תודה &nbsp; שלום</span><span class="lang-pill">עב</span><b style="color:#c7f36b">#?</b></div>
+            </div>
+            <div class="physical-label"><span>YOUR PHONE'S REAL KEYS</span><span>NO ON-SCREEN QWERTY</span></div>
+            <div class="hardware" dir="ltr">
+              <div class="hw-row"><span class="hw-key">Q<small>׳</small></span><span class="hw-key">W<small>״</small></span><span class="hw-key">E</span><span class="hw-key">R</span><span class="hw-key">T</span><span class="hw-key">Y</span><span class="hw-key">U</span><span class="hw-key">I</span><span class="hw-key">O</span><span class="hw-key">P</span></div>
+              <div class="hw-row"><span class="hw-key">A</span><span class="hw-key">S</span><span class="hw-key">D</span><span class="hw-key">F</span><span class="hw-key">G</span><span class="hw-key">H</span><span class="hw-key">J</span><span class="hw-key">K</span><span class="hw-key">L</span></div>
+              <div class="hw-row"><span class="hw-key special">⇧</span><span class="hw-key">Z</span><span class="hw-key">X</span><span class="hw-key">C</span><span class="hw-key">V</span><span class="hw-key">B</span><span class="hw-key">N</span><span class="hw-key">M</span><span class="hw-key special">⌫</span></div>
+              <div class="hw-row"><span class="hw-key special">Sym</span><span class="hw-key special">Alt</span><span class="hw-key" style="flex:3">Space</span><span class="hw-key special">↵</span></div>
+            </div>
+            <div class="device-note"><span>↔</span><div>Hold Space to switch languages. Suggestions and emoji appear above the real keyboard, only when needed.</div></div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="design-notes" aria-label="Design principles">
+      <div class="note"><b>01 / Readiness first</b><span>Turn on, choose, and auto-restore become one glanceable status—not a hunt through settings.</span></div>
+      <div class="note"><b>02 / Physical-first</b><span>Keep on-screen controls compact. Explain the real key gestures instead of drawing a fake software keyboard.</span></div>
+      <div class="note"><b>03 / Clear & reversible</b><span>Describe what each smart feature does, and make correction undo and privacy cues easy to find.</span></div>
+    </section>
+    <footer class="footer">Concept mockups based on PhysicalKeyPro's current features. Static visual direction; no app behavior changed.</footer>
+  </main>
+</body>
+</html>

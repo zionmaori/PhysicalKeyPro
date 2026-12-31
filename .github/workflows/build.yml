@@ -6,7 +6,7 @@ name: Build APK
 # Android refuses to update an installed app with an APK signed by a different key.
 on:
   push:
-    branches: [main, voice-key]
+    branches: [main, voice-key, 'ui/**']
   workflow_dispatch:
 
 permissions:
@@ -82,6 +82,13 @@ jobs:
           target: google_apis
           arch: x86_64
           script: bash .github/smoke.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.api }}
+          path: screens
+          if-no-files-found: ignore
 
   publish:
     needs: [build, crash-check]

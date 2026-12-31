@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhysicalKeyPro · Titan 2 Elite</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101210;
+      --panel: #191d19;
+      --line: #343a33;
+      --text: #f2f3eb;
+      --muted: #a0a69c;
+      --lime: #c7f36b;
+      --lime-ink: #1b2410;
+      font-family: Inter, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 72% 38%, #283526 0, transparent 37rem),
+        var(--bg);
+    }
+    .page { max-width: 1440px; margin: 0 auto; padding: 34px 56px 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+    .mark { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 11px; background: var(--lime); color: var(--lime-ink); font-size: 17px; font-weight: 900; }
+    .concept { border: 1px solid #394037; border-radius: 99px; padding: 8px 12px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .hero { min-height: calc(100vh - 114px); display: grid; grid-template-columns: minmax(310px, .8fr) minmax(500px, 1.2fr); align-items: center; gap: 30px; }
+    .copy { position: relative; z-index: 1; padding: 26px 0; }
+    .eyebrow { display: flex; gap: 9px; align-items: center; color: var(--lime); font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow:before { content: ""; width: 20px; height: 1px; background: var(--lime); }
+    h1 { max-width: 470px; margin: 19px 0 14px; font-size: clamp(38px, 5vw, 66px); line-height: .99; letter-spacing: -.06em; font-weight: 650; }
+    .lede { max-width: 420px; margin: 0; color: #b1b8ac; font-size: 15px; line-height: 1.65; }
+    .features { display: grid; gap: 11px; max-width: 420px; margin-top: 30px; }
+    .feature { display: flex; align-items: center; gap: 13px; padding: 13px 14px; border: 1px solid #30362f; border-radius: 14px; background: #191d19cf; }
+    .feature-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #2c3525; color: var(--lime); font-size: 15px; }
+    .feature b { display: block; font-size: 12px; font-weight: 650; }
+    .feature small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .caption { margin-top: 20px; color: #767e73; font-size: 10px; line-height: 1.5; }
+
+    .stage-wrap { min-width: 0; display: grid; place-items: center; }
+    .stage {
+      --crop: 138%;
+      position: relative;
+      width: min(100%, 720px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 42px;
+      background: radial-gradient(ellipse at 50% 48%, #f0f1e9 0, #e0e4d8 76%);
+      box-shadow: 0 36px 95px #0007, inset 0 0 0 1px #ffffff55;
+      isolation: isolate;
+    }
+    .product-photo {
+      position: absolute;
+      width: var(--crop);
+      height: var(--crop);
+      left: calc((100% - var(--crop)) / 2);
+      top: calc((100% - var(--crop)) / 2);
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      user-select: none;
+      pointer-events: none;
+    }
+    .display {
+      position: absolute;
+      left: 22.4%;
+      top: 4%;
+      width: 57%;
+      height: 64%;
+      overflow: hidden;
+      border-radius: 5% / 4%;
+      border: 1px solid #1d2020;
+      background: #111512;
+      color: #f4f5ef;
+      box-shadow: inset 0 0 0 2px #000;
+      display: flex;
+      flex-direction: column;
+    }
+    .punch { position: absolute; z-index: 3; left: 5.3%; top: 3.1%; width: 2.7%; aspect-ratio: 1; border-radius: 50%; background: #020303; box-shadow: 0 0 0 1px #40443e; }
+    .display-status { flex: 0 0 8%; display: flex; align-items: center; justify-content: space-between; padding: 0 6% 0 13%; color: #e8ece2; font-size: clamp(6px, .82vw, 10px); font-weight: 650; }
+    .display-status .icons { letter-spacing: 2px; }
+    .chat-header { flex: 0 0 13%; display: flex; align-items: center; gap: 5%; padding: 0 5%; border-bottom: 1px solid #29302a; }
+    .back { color: var(--lime); font-size: clamp(12px, 1.35vw, 17px); }
+    .contact { width: 10%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #3a4935; color: #dce8d4; font-size: clamp(7px, .85vw, 11px); }
+    .contact-name { display: block; font-size: clamp(7px, .95vw, 12px); font-weight: 650; }
+    .contact-state { display: block; margin-top: 2px; color: #9ca79a; font-size: clamp(5px, .68vw, 9px); }
+    .chat-messages { min-height: 0; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4%; padding: 5%; direction: ltr; }
+    .bubble { max-width: 84%; border-radius: 12px; padding: 3.5% 4%; font-size: clamp(7px, .88vw, 11px); line-height: 1.5; direction: rtl; }
+    .bubble.in { align-self: flex-start; border-bottom-left-radius: 4px; background: #252c26; }
+    .bubble.out { align-self: flex-end; border-bottom-right-radius: 4px; background: #35472e; }
+    .bubble time { display: block; margin-top: 2px; color: #a3b39a; text-align: left; font-size: .72em; }
+    .compose { flex: 0 0 14%; display: flex; align-items: center; gap: 3%; margin: 0 4% 3%; padding: 0 4%; border: 1px solid #41483f; border-radius: 13px; background: #20251f; }
+    .typed { flex: 1; direction: rtl; text-align: right; font-size: clamp(7px, .9vw, 11px); white-space: nowrap; }
+    .caret { display: inline-block; width: 1px; height: 1em; margin-right: 1px; vertical-align: -2px; background: var(--lime); }
+    .send { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 8px; background: var(--lime); color: var(--lime-ink); font-size: 11px; }
+    .smart-bar { flex: 0 0 14%; display: flex; align-items: center; justify-content: space-around; margin: 0 4% 4%; padding: 0 2%; border: 1px solid #3a4237; border-radius: 11px; background: #20261f; font-size: clamp(7px, .82vw, 10px); }
+    .smart-bar .emoji { font-size: clamp(9px, 1.1vw, 14px); }
+    .smart-bar .suggestion { color: #c2cabb; }
+    .smart-bar .chosen { color: var(--lime); font-weight: 750; }
+    .smart-bar .lang { border: 1px solid #51594c; border-radius: 5px; padding: 3px 5px; color: #d4ddce; font-size: .8em; }
+    .caption a { color: #aab49f; text-decoration-color: #a5ad9c66; text-underline-offset: 3px; }
+
+    @media (min-width: 1440px) { .stage { width: min(100%, 760px); } }
+    @media (max-width: 900px) {
+      .page { padding: 25px 24px 36px; }
+      .hero { min-height: auto; grid-template-columns: minmax(260px, .8fr) minmax(380px, 1.2fr); gap: 16px; }
+      .stage { border-radius: 32px; }
+      h1 { font-size: clamp(38px, 6vw, 54px); }
+    }
+    @media (max-width: 680px) {
+      .page { padding: 17px 16px 28px; }
+      header { padding: 0 2px; }
+      .concept { font-size: 8px; padding: 7px 9px; }
+      .hero { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+      .copy { padding: 35px 2px 8px; }
+      h1 { max-width: 360px; margin-top: 14px; font-size: clamp(42px, 11vw, 58px); }
+      .lede { max-width: 390px; font-size: 13px; }
+      .features { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+      .feature { align-items: flex-start; gap: 8px; padding: 10px; }
+      .feature-icon { width: 28px; height: 28px; flex-basis: 28px; }
+      .feature small { font-size: 9px; line-height: 1.4; }
+      .caption { margin-top: 12px; }
+      .stage-wrap { margin: 8px -5px 0; }
+      .stage { width: min(100%, 520px); border-radius: 27px; }
+      .display-status { font-size: clamp(6px, 1.25vw, 9px); }
+      .chat-header .back { font-size: clamp(10px, 2vw, 15px); }
+      .contact-name { font-size: clamp(6px, 1.35vw, 10px); }
+      .contact-state { font-size: clamp(5px, 1vw, 8px); }
+      .bubble { font-size: clamp(6px, 1.2vw, 9px); }
+      .typed { font-size: clamp(6px, 1.2vw, 9px); }
+      .smart-bar { font-size: clamp(6px, 1.1vw, 9px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><span class="mark">⌘</span><span>PhysicalKeyPro</span></div>
+      <div class="concept">Titan 2 Elite · device mockup</div>
+    </header>
+
+    <section class="hero">
+      <div class="copy">
+        <div class="eyebrow">Built around your real keyboard</div>
+        <h1>Your keys.<br>Your language.<br>Your flow.</h1>
+        <p class="lede">A closer look at PhysicalKeyPro on the Unihertz Titan 2 Elite. The on-screen bar stays compact while your hands stay on the tactile QWERTY keyboard.</p>
+        <div class="features">
+          <div class="feature">
+            <span class="feature-icon">⇄</span>
+            <span><b>Switch languages</b><small>Hold Space · עברית ⇄ English</small></span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">✦</span>
+            <span><b>Pick a suggestion</b><small>Corrections right above the keys</small></span>
+          </div>
+        </div>
+        <p class="caption"><a href="https://www.unihertz.com/products/titan-2-elite" target="_blank" rel="noreferrer">Official Titan 2 Elite product photo · Unihertz</a><br>The app screen is a visual concept, not a device screenshot.</p>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" role="img" aria-label="Unihertz Titan 2 Elite with a PhysicalKeyPro Hebrew messaging screen">
+          <img class="product-photo"
+               src="https://www.unihertz.com/cdn/shop/files/T2US-E1-US-01.jpg?v=1794818558&amp;width=1000"
+               alt="Unihertz Titan 2 Elite phone with physical keyboard"
+               referrerpolicy="no-referrer">
+          <div class="display" aria-hidden="true">
+            <span class="punch"></span>
+            <div class="display-status"><span>9:41</span><span class="icons">▰ ◉ ▰</span></div>
+            <div class="chat-header">
+              <span class="back">‹</span>
+              <span class="contact">נ</span>
+              <span><span class="contact-name">Noa</span><span class="contact-state">online</span></span>
+              <span style="margin-left:auto;color:#a0a69c">⋮</span>
+            </div>
+            <div class="chat-messages" dir="rtl">
+              <div class="bubble in">אתה כבר בדרך?<time>9:39</time></div>
+              <div class="bubble out">כן, עוד עשר דקות מגיע 🙌<time>9:40 · ✓✓</time></div>
+            </div>
+            <div class="compose">
+              <span class="typed">אני כבר יוצא<span class="caret"></span></span>
+              <span class="send">➤</span>
+            </div>
+            <div class="smart-bar">
+              <span class="emoji">☺</span><span class="suggestion">שלום</span>
+              <span class="chosen">בבקשה</span><span class="suggestion">תודה</span>
+              <span class="lang">עב</span><b style="color:#c7f36b">#?</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
